@@ -274,6 +274,256 @@ const LEVELS = [
         { r: 4, c: 1, initial: "\\", solution: "/" }
       ]
     }
+  },
+  {
+    id: 11,
+    code: "11",
+    title: "Moonlit Current",
+    difficulty: "Admiral",
+    rodCount: 6,
+    target: 102345,
+    timerSeconds: 120,
+    objective: "Count 102,345 moonlit crates and guide the beam to the southeast beacon.",
+    placeholderNote: "3-mirror southeast return.",
+    optics: {
+      rows: 5,
+      cols: 7,
+      source: { r: 0, c: 0, dir: "E" },
+      target: { r: 4, c: 6 },
+      obstacles: [{ r: 4, c: 2 }, { r: 4, c: 4 }, { r: 4, c: 3 }],
+      mirrors: [
+        { r: 0, c: 5, initial: "/", solution: "\\" },
+        { r: 3, c: 6, initial: "/", solution: "\\" },
+        { r: 3, c: 5, initial: "/", solution: "\\" }
+      ]
+    }
+  },
+  {
+    id: 12,
+    code: "12",
+    title: "Coral Compass",
+    difficulty: "Admiral",
+    rodCount: 6,
+    target: 204678,
+    timerSeconds: 110,
+    objective: "Log 204,678 coral barrels and weave the northbound beam through 4 mirrors.",
+    placeholderNote: "4-mirror northbound weave.",
+    optics: {
+      rows: 5,
+      cols: 7,
+      source: { r: 4, c: 0, dir: "N" },
+      target: { r: 0, c: 6 },
+      obstacles: [{ r: 4, c: 5 }, { r: 3, c: 3 }, { r: 1, c: 3 }],
+      mirrors: [
+        { r: 2, c: 5, initial: "/", solution: "\\" },
+        { r: 3, c: 5, initial: "/", solution: "\\" },
+        { r: 3, c: 6, initial: "\\", solution: "/" },
+        { r: 2, c: 0, initial: "\\", solution: "/" }
+      ]
+    }
+  },
+  {
+    id: 13,
+    code: "13",
+    title: "Duskwater Gate",
+    difficulty: "Admiral",
+    rodCount: 6,
+    target: 315789,
+    timerSeconds: 100,
+    objective: "Total 315,789 duskwater coins and route the west beam to the southwest gate.",
+    placeholderNote: "4-mirror west-to-south route.",
+    optics: {
+      rows: 5,
+      cols: 7,
+      source: { r: 0, c: 6, dir: "W" },
+      target: { r: 4, c: 0 },
+      obstacles: [{ r: 3, c: 5 }, { r: 2, c: 2 }, { r: 3, c: 0 }],
+      mirrors: [
+        { r: 4, c: 1, initial: "\\", solution: "/" },
+        { r: 1, c: 0, initial: "/", solution: "\\" },
+        { r: 0, c: 0, initial: "\\", solution: "/" },
+        { r: 1, c: 1, initial: "/", solution: "\\" }
+      ]
+    }
+  },
+  {
+    id: 14,
+    code: "14",
+    title: "Starboard Vault",
+    difficulty: "Admiral",
+    rodCount: 6,
+    target: 426901,
+    timerSeconds: 90,
+    objective: "Balance 426,901 starboard doubloons across a 5-mirror return course.",
+    placeholderNote: "5-mirror northwestern return.",
+    optics: {
+      rows: 5,
+      cols: 7,
+      source: { r: 4, c: 6, dir: "N" },
+      target: { r: 0, c: 0 },
+      obstacles: [{ r: 2, c: 0 }, { r: 1, c: 2 }, { r: 4, c: 5 }],
+      mirrors: [
+        { r: 3, c: 4, initial: "\\", solution: "/" },
+        { r: 2, c: 2, initial: "\\", solution: "/" },
+        { r: 2, c: 6, initial: "/", solution: "\\" },
+        { r: 0, c: 4, initial: "/", solution: "\\" },
+        { r: 3, c: 2, initial: "/", solution: "\\" }
+      ]
+    }
+  },
+  {
+    id: 15,
+    code: "15",
+    title: "Blackwake Ledger",
+    difficulty: "Admiral",
+    rodCount: 6,
+    target: 537012,
+    timerSeconds: 80,
+    objective: "Count 537,012 blackwake barrels and descend through 5 mirrors.",
+    placeholderNote: "5-mirror southbound chamber.",
+    optics: {
+      rows: 5,
+      cols: 7,
+      source: { r: 0, c: 0, dir: "S" },
+      target: { r: 4, c: 6 },
+      obstacles: [{ r: 0, c: 4 }, { r: 0, c: 6 }, { r: 4, c: 0 }],
+      mirrors: [
+        { r: 3, c: 5, initial: "\\", solution: "/" },
+        { r: 4, c: 2, initial: "/", solution: "\\" },
+        { r: 3, c: 0, initial: "/", solution: "\\" },
+        { r: 1, c: 2, initial: "\\", solution: "/" },
+        { r: 1, c: 5, initial: "/", solution: "\\" }
+      ]
+    }
+  },
+  {
+    id: 16,
+    code: "16",
+    title: "Lantern Reef",
+    difficulty: "Admiral",
+    rodCount: 6,
+    target: 648123,
+    timerSeconds: 70,
+    objective: "Log 648,123 lantern reef crates and cross the 5-mirror western course.",
+    placeholderNote: "5-mirror western crossing.",
+    optics: {
+      rows: 5,
+      cols: 7,
+      source: { r: 4, c: 6, dir: "W" },
+      target: { r: 0, c: 0 },
+      obstacles: [{ r: 2, c: 6 }, { r: 2, c: 1 }, { r: 4, c: 3 }],
+      mirrors: [
+        { r: 2, c: 3, initial: "/", solution: "\\" },
+        { r: 1, c: 3, initial: "/", solution: "\\" },
+        { r: 1, c: 0, initial: "/", solution: "\\" },
+        { r: 2, c: 4, initial: "/", solution: "\\" },
+        { r: 4, c: 4, initial: "/", solution: "\\" }
+      ]
+    }
+  },
+  {
+    id: 17,
+    code: "17",
+    title: "Tempest Archive",
+    difficulty: "Admiral",
+    rodCount: 6,
+    target: 759234,
+    timerSeconds: 60,
+    objective: "Total 759,234 tempest archives and solve the 6-mirror southeast route.",
+    placeholderNote: "6-mirror southeast archive route.",
+    optics: {
+      rows: 5,
+      cols: 7,
+      source: { r: 0, c: 0, dir: "E" },
+      target: { r: 4, c: 6 },
+      obstacles: [{ r: 4, c: 1 }, { r: 3, c: 0 }, { r: 0, c: 4 }],
+      mirrors: [
+        { r: 2, c: 2, initial: "/", solution: "\\" },
+        { r: 4, c: 4, initial: "/", solution: "\\" },
+        { r: 2, c: 5, initial: "/", solution: "\\" },
+        { r: 3, c: 4, initial: "\\", solution: "/" },
+        { r: 0, c: 2, initial: "/", solution: "\\" },
+        { r: 3, c: 5, initial: "\\", solution: "/" }
+      ]
+    }
+  },
+  {
+    id: 18,
+    code: "18",
+    title: "Deepsea Meridian",
+    difficulty: "Admiral",
+    rodCount: 6,
+    target: 860345,
+    timerSeconds: 50,
+    objective: "Count 860,345 deepsea supplies and weave through 6 mirrors.",
+    placeholderNote: "6-mirror northbound meridian.",
+    optics: {
+      rows: 5,
+      cols: 7,
+      source: { r: 4, c: 0, dir: "N" },
+      target: { r: 0, c: 6 },
+      obstacles: [{ r: 0, c: 4 }, { r: 1, c: 2 }, { r: 3, c: 1 }],
+      mirrors: [
+        { r: 0, c: 3, initial: "/", solution: "\\" },
+        { r: 0, c: 1, initial: "\\", solution: "/" },
+        { r: 2, c: 3, initial: "/", solution: "\\" },
+        { r: 1, c: 0, initial: "\\", solution: "/" },
+        { r: 1, c: 1, initial: "\\", solution: "/" },
+        { r: 2, c: 6, initial: "\\", solution: "/" }
+      ]
+    }
+  },
+  {
+    id: 19,
+    code: "19",
+    title: "Crown Current",
+    difficulty: "Admiral",
+    rodCount: 6,
+    target: 971456,
+    timerSeconds: 40,
+    objective: "Log 971,456 crown-current coins and solve the 6-mirror southwest course.",
+    placeholderNote: "6-mirror southwest crown course.",
+    optics: {
+      rows: 5,
+      cols: 7,
+      source: { r: 0, c: 6, dir: "W" },
+      target: { r: 4, c: 0 },
+      obstacles: [{ r: 2, c: 5 }, { r: 0, c: 0 }, { r: 2, c: 1 }],
+      mirrors: [
+        { r: 4, c: 4, initial: "\\", solution: "/" },
+        { r: 4, c: 2, initial: "\\", solution: "/" },
+        { r: 0, c: 4, initial: "\\", solution: "/" },
+        { r: 2, c: 2, initial: "\\", solution: "/" },
+        { r: 4, c: 3, initial: "/", solution: "\\" },
+        { r: 2, c: 3, initial: "/", solution: "\\" }
+      ]
+    }
+  },
+  {
+    id: 20,
+    code: "20",
+    title: "Final Horizon",
+    difficulty: "Admiral",
+    rodCount: 6,
+    target: 999999,
+    timerSeconds: 30,
+    objective: "Balance 999,999 final horizon supplies across the 6-mirror grand course.",
+    placeholderNote: "6-mirror final horizon course.",
+    optics: {
+      rows: 5,
+      cols: 7,
+      source: { r: 4, c: 6, dir: "N" },
+      target: { r: 0, c: 0 },
+      obstacles: [{ r: 0, c: 3 }, { r: 2, c: 4 }, { r: 1, c: 1 }],
+      mirrors: [
+        { r: 3, c: 0, initial: "/", solution: "\\" },
+        { r: 3, c: 3, initial: "/", solution: "\\" },
+        { r: 1, c: 5, initial: "\\", solution: "/" },
+        { r: 4, c: 3, initial: "/", solution: "\\" },
+        { r: 4, c: 5, initial: "\\", solution: "/" },
+        { r: 1, c: 6, initial: "/", solution: "\\" }
+      ]
+    }
   }
 ];
 
