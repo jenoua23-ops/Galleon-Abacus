@@ -179,6 +179,7 @@ const state = {
   moves: 0,
   settings: { ...DEFAULT_SETTINGS },
   verifiedLevels: new Set(),
+  levelScores: {},
   history: [], // Undo stack of [{ rods, moves }]
   mirrors: [], // [{ r, c, type: "/" | "\\", initial }]
   mirrorRotations: 0,
@@ -306,6 +307,9 @@ function cacheDom() {
   dom.completeTarget = document.getElementById("complete-target");
   dom.completeMoves = document.getElementById("complete-moves");
   dom.completeRotations = document.getElementById("complete-rotations");
+  dom.completeScore = document.getElementById("complete-score");
+  dom.completeStars = document.getElementById("complete-stars");
+  dom.completeMessage = document.getElementById("complete-message");
   dom.btnCompleteNext = document.getElementById("btn-complete-next");
   dom.btnCompleteReplay = document.getElementById("btn-complete-replay");
   dom.btnCompleteChart = document.getElementById("btn-complete-chart");
@@ -360,6 +364,42 @@ function getUnlockedLevelCount(verifiedIds = state.verifiedLevels) {
   return count;
 }
 
+function getIdealMoveCount(level, target = level.target) {
+  const rods = level.rodCount;
+  const digits = [];
+  let remaining = target;
+  for (let power = rods - 1; power >= 0; power--) {
+    const unit = Math.pow(10, power);
+    const digit = Math.floor(remaining / unit);
+    digits.push(digit);
+    remaining -= digit * unit;
+  }
+  return digits.reduce((count, digit) => {
+    if (digit === 0) return count;
+    if (digit < 5) return count + 1;
+    return count + 1 + (digit > 5 ? 1 : 0);
+  }, 0);
+}
+
+function calculateLevelScore(level, moves, rotations) {
+  const idealMoves = getIdealMoveCount(level);
+  const idealRotations = level.optics.mirrors.length;
+  const extraMoves = Math.max(0, moves - idealMoves);
+  const extraRotations = Math.max(0, rotations - idealRotations);
+  let stars = 1;
+  if (extraMoves <= 2 && extraRotations <= 2) {
+    stars = 3;
+  } else if (extraMoves <= 6 && extraRotations <= 6) {
+    stars = 2;
+  }
+  const performanceBonus = stars === 3 ? 500 : stars === 2 ? 250 : 0;
+  const score = Math.max(
+    1000,
+    1000 + performanceBonus - extraMoves * 20 - extraRotations * 40
+  );
+  return { score, stars, idealMoves, idealRotations };
+}
+
 function isLevelUnlocked(index) {
   return index >= 0 && index < getUnlockedLevelCount();
 }
@@ -386,10 +426,29 @@ function loadProgress() {
     const raw = window.localStorage && window.localStorage.getItem(PROGRESS_STORAGE_KEY);
     if (!raw) return;
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return;
-    parsed.forEach((id) => {
+    const ids = Array.isArray(parsed) ? parsed : parsed.verified;
+    if (!Array.isArray(ids)) return;
+    ids.forEach((id) => {
       if (LEVELS.some((level) => level.id === id)) state.verifiedLevels.add(id);
     });
+    if (!Array.isArray(parsed) && parsed.scores && typeof parsed.scores === "object") {
+      Object.entries(parsed.scores).forEach(([id, scoreData]) => {
+        const levelId = Number(id);
+        if (
+          LEVELS.some((level) => level.id === levelId) &&
+          scoreData &&
+          Number.isFinite(scoreData.score) &&
+          Number.isInteger(scoreData.stars)
+        ) {
+          state.levelScores[levelId] = {
+            score: scoreData.score,
+            stars: Math.max(1, Math.min(3, scoreData.stars)),
+            moves: Number.isFinite(scoreData.moves) ? scoreData.moves : 0,
+            rotations: Number.isFinite(scoreData.rotations) ? scoreData.rotations : 0
+          };
+        }
+      });
+    }
   } catch {
     // Ignore storage errors (e.g., restricted file:// contexts)
   }
@@ -400,7 +459,10 @@ function saveProgress() {
     if (window.localStorage) {
       window.localStorage.setItem(
         PROGRESS_STORAGE_KEY,
-        JSON.stringify(Array.from(state.verifiedLevels))
+        JSON.stringify({
+          verified: Array.from(state.verifiedLevels),
+          scores: state.levelScores
+        })
       );
     }
   } catch {
@@ -583,6 +645,7 @@ function renderLevelGrid() {
   LEVELS.forEach((level, index) => {
     const isVerified = state.verifiedLevels.has(level.id);
     const isUnlocked = isLevelUnlocked(index);
+    const scoreData = state.levelScores[level.id];
 
     const card = document.createElement("article");
     card.className = `level-card${isVerified ? " is-verified" : ""}${isUnlocked ? "" : " is-locked"}`;
@@ -631,8 +694,20 @@ function renderLevelGrid() {
 
     const stars = document.createElement("span");
     stars.className = "level-stars";
-    stars.setAttribute("aria-label", isVerified ? "Level verified" : isUnlocked ? "Level available" : "Level locked");
-    stars.textContent = isVerified ? "★☆☆" : isUnlocked ? "☆☆☆" : "🔒";
+    const starCount = scoreData ? scoreData.stars : 0;
+    stars.setAttribute(
+      "aria-label",
+      isVerified ? `${starCount} stars earned` : isUnlocked ? "Level available" : "Level locked"
+    );
+    stars.textContent = isVerified
+      ? `${"★".repeat(starCount)}${"☆".repeat(3 - starCount)}`
+      : isUnlocked
+        ? "☆☆☆"
+        : "🔒";
+
+    const score = document.createElement("span");
+    score.className = "level-score";
+    score.textContent = scoreData ? `Score: ${formatNumber(scoreData.score)}` : "No score";
 
     const openBtn = document.createElement("button");
     openBtn.className = "btn btn-primary btn-open-level";
@@ -641,7 +716,7 @@ function renderLevelGrid() {
     openBtn.disabled = !isUnlocked;
     openBtn.addEventListener("click", () => startLevel(index));
 
-    foot.append(stars, openBtn);
+    foot.append(stars, score, openBtn);
     card.append(head, title, desc, meta, foot);
     fragment.appendChild(card);
   });
@@ -1849,6 +1924,16 @@ function verifyManifest() {
   const beamOk = Boolean(state.lastTrace && state.lastTrace.lit);
 
   if (abacusOk && beamOk) {
+    const scoring = calculateLevelScore(level, state.moves, state.mirrorRotations);
+    const previous = state.levelScores[level.id];
+    if (!previous || scoring.score > previous.score) {
+      state.levelScores[level.id] = {
+        score: scoring.score,
+        stars: scoring.stars,
+        moves: state.moves,
+        rotations: state.mirrorRotations
+      };
+    }
     state.verifiedLevels.add(level.id);
     saveProgress();
     updateProgressBadges();
@@ -1860,6 +1945,19 @@ function verifyManifest() {
     if (dom.completeRotations) {
       dom.completeRotations.textContent = String(state.mirrorRotations);
     }
+      dom.completeScore.textContent = formatNumber(scoring.score);
+      dom.completeStars.setAttribute(
+        "aria-label",
+        `${scoring.stars} stars earned`
+      );
+      dom.completeStars.innerHTML =
+        `${"★".repeat(scoring.stars)}${"☆".repeat(3 - scoring.stars)}`;
+      dom.completeMessage.textContent =
+        scoring.stars === 3
+          ? "Excellent! Three-star performance with precise moves and rotations."
+          : scoring.stars === 2
+            ? "Well done! Two-star performance."
+            : "Puzzle solved! One star earned.";
     dom.btnCompleteNext.textContent =
       state.currentLevelIndex < LEVELS.length - 1 ? "Next Level" : "Back to Chart";
     openModal("complete");
@@ -1911,6 +2009,7 @@ function handleResetProgressClick() {
   }
 
   state.verifiedLevels.clear();
+  state.levelScores = {};
   saveProgress();
   updateProgressBadges();
   renderLevelGrid();

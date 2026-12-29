@@ -1759,8 +1759,15 @@ input:focus-visible {
   border: 1px solid rgba(246, 213, 132, 0.3);
 }
 
-.complete-stats-3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.complete-stats-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.level-score {
+  margin-left: auto;
+  color: #6b4e20;
+  font-size: 0.76rem;
+  font-weight: 800;
 }
 
 /* =========================================================
