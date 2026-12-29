@@ -805,6 +805,16 @@ input:focus-visible {
   background: linear-gradient(160deg, #f3fbef 0%, #dfeed9 100%);
 }
 
+.level-card.is-locked {
+  opacity: 0.72;
+  filter: saturate(0.72);
+}
+
+.level-card.is-locked .level-card-title,
+.level-card.is-locked .level-card-desc {
+  color: #9f927e;
+}
+
 .level-card-head {
   display: flex;
   align-items: flex-start;

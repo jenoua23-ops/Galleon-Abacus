@@ -6,6 +6,7 @@
 "use strict";
 
 const STORAGE_KEY = "galleon_abacus_settings_v1";
+const PROGRESS_STORAGE_KEY = "galleon_abacus_progress_v1";
 
 const DIR_VECTORS = {
   N: { dr: -1, dc: 0, arrow: "↑" },
@@ -300,6 +301,8 @@ function cacheDom() {
 
   // Complete modal controls
   dom.completeLevelLabel = document.getElementById("complete-level-label");
+  dom.completeLevelProgress = document.getElementById("complete-level-progress");
+  dom.completeObjective = document.getElementById("complete-objective");
   dom.completeTarget = document.getElementById("complete-target");
   dom.completeMoves = document.getElementById("complete-moves");
   dom.completeRotations = document.getElementById("complete-rotations");
@@ -348,6 +351,19 @@ function getNextPlayableLevelIndex() {
   return firstUnverified === -1 ? 0 : firstUnverified;
 }
 
+function getUnlockedLevelCount(verifiedIds = state.verifiedLevels) {
+  let count = 1;
+  for (let i = 1; i < LEVELS.length; i++) {
+    if (!verifiedIds.has(LEVELS[i - 1].id)) break;
+    count += 1;
+  }
+  return count;
+}
+
+function isLevelUnlocked(index) {
+  return index >= 0 && index < getUnlockedLevelCount();
+}
+
 function loadSettings() {
   try {
     const raw = window.localStorage && window.localStorage.getItem(STORAGE_KEY);
@@ -359,8 +375,36 @@ function loadSettings() {
     if (typeof parsed.volume === "number" && parsed.volume >= 0 && parsed.volume <= 100) {
       state.settings.volume = Math.round(parsed.volume);
     }
+
   } catch {
     // Ignore storage errors (e.g., restricted file:// contexts)
+  }
+}
+
+function loadProgress() {
+  try {
+    const raw = window.localStorage && window.localStorage.getItem(PROGRESS_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return;
+    parsed.forEach((id) => {
+      if (LEVELS.some((level) => level.id === id)) state.verifiedLevels.add(id);
+    });
+  } catch {
+    // Ignore storage errors (e.g., restricted file:// contexts)
+  }
+}
+
+function saveProgress() {
+  try {
+    if (window.localStorage) {
+      window.localStorage.setItem(
+        PROGRESS_STORAGE_KEY,
+        JSON.stringify(Array.from(state.verifiedLevels))
+      );
+    }
+  } catch {
+    // Ignore storage write errors gracefully
   }
 }
 
@@ -438,7 +482,7 @@ function updateProgressBadges() {
     dom.menuProgressBadge.textContent = `${label} Charts Verified`;
   }
   if (dom.levelsProgress) {
-    dom.levelsProgress.textContent = `${label} Placeholders Verified`;
+    dom.levelsProgress.textContent = `${label} Charts Verified`;
   }
 }
 
@@ -538,9 +582,10 @@ function renderLevelGrid() {
 
   LEVELS.forEach((level, index) => {
     const isVerified = state.verifiedLevels.has(level.id);
+    const isUnlocked = isLevelUnlocked(index);
 
     const card = document.createElement("article");
-    card.className = `level-card${isVerified ? " is-verified" : ""}`;
+    card.className = `level-card${isVerified ? " is-verified" : ""}${isUnlocked ? "" : " is-locked"}`;
     card.setAttribute("role", "listitem");
 
     const head = document.createElement("div");
@@ -552,7 +597,7 @@ function renderLevelGrid() {
 
     const status = document.createElement("span");
     status.className = "level-status-pill";
-    status.textContent = isVerified ? "Verified" : "Placeholder";
+    status.textContent = isVerified ? "Verified" : isUnlocked ? "Open" : "Locked";
 
     head.append(badge, status);
 
@@ -586,13 +631,14 @@ function renderLevelGrid() {
 
     const stars = document.createElement("span");
     stars.className = "level-stars";
-    stars.setAttribute("aria-label", isVerified ? "1 placeholder star earned" : "No stars earned yet");
-    stars.textContent = isVerified ? "★☆☆" : "☆☆☆";
+    stars.setAttribute("aria-label", isVerified ? "Level verified" : isUnlocked ? "Level available" : "Level locked");
+    stars.textContent = isVerified ? "★☆☆" : isUnlocked ? "☆☆☆" : "🔒";
 
     const openBtn = document.createElement("button");
     openBtn.className = "btn btn-primary btn-open-level";
     openBtn.type = "button";
-    openBtn.textContent = isVerified ? "Replay" : "Open Level";
+    openBtn.textContent = isVerified ? "Replay" : isUnlocked ? "Open Level" : "Locked";
+    openBtn.disabled = !isUnlocked;
     openBtn.addEventListener("click", () => startLevel(index));
 
     foot.append(stars, openBtn);
@@ -609,6 +655,10 @@ function renderLevelGrid() {
    ========================================================= */
 function startLevel(index) {
   const safeIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
+  if (!isLevelUnlocked(safeIndex)) {
+    showScreen("levels");
+    return;
+  }
   state.currentLevelIndex = safeIndex;
   const level = getCurrentLevel();
 
@@ -632,7 +682,8 @@ function startLevel(index) {
   dom.controlsPhaseNote.textContent = level.placeholderNote;
 
   dom.btnPrevLevel.disabled = safeIndex === 0;
-  dom.btnNextLevel.disabled = safeIndex === LEVELS.length - 1;
+  dom.btnNextLevel.disabled =
+    safeIndex === LEVELS.length - 1 || !isLevelUnlocked(safeIndex + 1);
 
   renderMirrorBoard();
   renderAbacusBoard();
@@ -1799,8 +1850,11 @@ function verifyManifest() {
 
   if (abacusOk && beamOk) {
     state.verifiedLevels.add(level.id);
+    saveProgress();
     updateProgressBadges();
     dom.completeLevelLabel.textContent = `Level ${level.code} • ${level.title}`;
+    dom.completeLevelProgress.textContent = `Level ${level.id} of ${LEVELS.length}`;
+    dom.completeObjective.textContent = level.objective;
     dom.completeTarget.textContent = formatNumber(level.target);
     dom.completeMoves.textContent = String(state.moves);
     if (dom.completeRotations) {
@@ -1857,10 +1911,11 @@ function handleResetProgressClick() {
   }
 
   state.verifiedLevels.clear();
+  saveProgress();
   updateProgressBadges();
   renderLevelGrid();
   disarmResetProgress();
-  dom.settingsFeedback.textContent = "Chart progress cleared. All 6 placeholder levels are ready to verify again.";
+  dom.settingsFeedback.textContent = "Chart progress cleared. Only Level 1 is unlocked.";
   dom.settingsFeedback.hidden = false;
 }
 
@@ -2023,6 +2078,7 @@ function bindEvents() {
 function init() {
   cacheDom();
   loadSettings();
+  loadProgress();
   applySettingsToDom();
   renderLevelGrid();
   bindEvents();
