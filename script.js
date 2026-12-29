@@ -29,7 +29,7 @@ const REFLECT_MAP = {
 };
 
 /**
- * 6 Level Configurations (Abacus Target + Phase 5 Rotating Mirror Optics)
+ * 10 Level Configurations (Abacus Target + Rotating Mirror Optics)
  * Each mirror starts misaligned so rotating mirrors 90° reflects the sunbeam
  * around reef crates to light the target beacon.
  */
@@ -171,6 +171,107 @@ const LEVELS = [
         { r: 1, c: 4, initial: "/", solution: "\\" },
         { r: 1, c: 2, initial: "/", solution: "\\" },
         { r: 0, c: 2, initial: "\\", solution: "/" }
+      ]
+    }
+  },
+  {
+    id: 7,
+    code: "07",
+    title: "Stormglass Route",
+    difficulty: "Captain",
+    rodCount: 6,
+    target: 38124,
+    timerSeconds: 360,
+    objective: "Count 38,124 stormglass crates and route the beam through 6 turns.",
+    placeholderNote: "Extra Chart: 6-mirror stormglass zigzag.",
+    optics: {
+      rows: 4,
+      cols: 6,
+      source: { r: 3, c: 0, dir: "E" },
+      target: { r: 3, c: 5 },
+      obstacles: [{ r: 1, c: 3 }, { r: 3, c: 3 }],
+      mirrors: [
+        { r: 3, c: 1, initial: "\\", solution: "/" },
+        { r: 0, c: 1, initial: "\\", solution: "/" },
+        { r: 0, c: 4, initial: "/", solution: "\\" },
+        { r: 2, c: 4, initial: "\\", solution: "/" },
+        { r: 2, c: 2, initial: "\\", solution: "/" },
+        { r: 3, c: 2, initial: "/", solution: "\\" }
+      ]
+    }
+  },
+  {
+    id: 8,
+    code: "08",
+    title: "Tidewake Chamber",
+    difficulty: "Captain",
+    rodCount: 6,
+    target: 72563,
+    timerSeconds: 390,
+    objective: "Log 72,563 tidewake barrels and weave the beam through 4 mirrors.",
+    placeholderNote: "Extra Chart: Long south-to-north return.",
+    optics: {
+      rows: 5,
+      cols: 6,
+      source: { r: 0, c: 0, dir: "S" },
+      target: { r: 4, c: 5 },
+      obstacles: [{ r: 1, c: 0 }, { r: 1, c: 3 }, { r: 3, c: 2 }],
+      mirrors: [
+        { r: 2, c: 0, initial: "/", solution: "\\" },
+        { r: 2, c: 2, initial: "\\", solution: "/" },
+        { r: 0, c: 2, initial: "\\", solution: "/" },
+        { r: 0, c: 5, initial: "/", solution: "\\" }
+      ]
+    }
+  },
+  {
+    id: 9,
+    code: "09",
+    title: "Atlas Vault",
+    difficulty: "Admiral",
+    rodCount: 6,
+    target: 142907,
+    timerSeconds: 420,
+    objective: "Total 142,907 atlas coins and solve the 5-mirror return course.",
+    placeholderNote: "Extra Chart: North launch with a double return.",
+    optics: {
+      rows: 5,
+      cols: 7,
+      source: { r: 4, c: 0, dir: "N" },
+      target: { r: 1, c: 6 },
+      obstacles: [{ r: 2, c: 2 }, { r: 3, c: 4 }, { r: 0, c: 5 }, { r: 4, c: 5 }],
+      mirrors: [
+        { r: 1, c: 0, initial: "\\", solution: "/" },
+        { r: 1, c: 3, initial: "/", solution: "\\" },
+        { r: 4, c: 3, initial: "\\", solution: "/" },
+        { r: 4, c: 1, initial: "/", solution: "\\" },
+        { r: 1, c: 1, initial: "\\", solution: "/" }
+      ]
+    }
+  },
+  {
+    id: 10,
+    code: "10",
+    title: "Final Armada",
+    difficulty: "Admiral",
+    rodCount: 6,
+    target: 506321,
+    timerSeconds: 450,
+    objective: "Balance 506,321 final fleet supplies across the 6-mirror grand course.",
+    placeholderNote: "Extra Chart: Finale 6-mirror grand course.",
+    optics: {
+      rows: 5,
+      cols: 7,
+      source: { r: 0, c: 0, dir: "E" },
+      target: { r: 0, c: 6 },
+      obstacles: [{ r: 3, c: 1 }, { r: 4, c: 6 }],
+      mirrors: [
+        { r: 0, c: 2, initial: "/", solution: "\\" },
+        { r: 4, c: 2, initial: "/", solution: "\\" },
+        { r: 4, c: 4, initial: "\\", solution: "/" },
+        { r: 1, c: 4, initial: "/", solution: "\\" },
+        { r: 1, c: 1, initial: "/", solution: "\\" },
+        { r: 0, c: 1, initial: "\\", solution: "/" }
       ]
     }
   }
@@ -362,6 +463,14 @@ function formatNumber(num) {
   return num.toLocaleString("en-US");
 }
 
+function entriesToObject(entries) {
+  const output = {};
+  entries.forEach(([key, value]) => {
+    output[key] = value;
+  });
+  return output;
+}
+
 function formatTime(ms, includeTenths = false) {
   const safeMs = Math.max(0, ms);
   const totalSeconds = Math.floor(safeMs / 1000);
@@ -372,9 +481,15 @@ function formatTime(ms, includeTenths = false) {
 }
 
 function getAudioContext() {
-  if (typeof window.AudioContext === "function") {
+  const AudioContextClass =
+    typeof window.AudioContext === "function"
+      ? window.AudioContext
+      : typeof window.webkitAudioContext === "function"
+        ? window.webkitAudioContext
+        : null;
+  if (AudioContextClass) {
     if (!AUDIO_CONTEXT_STATE.context) {
-      AUDIO_CONTEXT_STATE.context = new window.AudioContext();
+      AUDIO_CONTEXT_STATE.context = new AudioContextClass();
       AUDIO_CONTEXT_STATE.masterGain = AUDIO_CONTEXT_STATE.context.createGain();
       AUDIO_CONTEXT_STATE.musicGain = AUDIO_CONTEXT_STATE.context.createGain();
       AUDIO_CONTEXT_STATE.masterGain.gain.value =
@@ -771,12 +886,12 @@ function saveProgress() {
         JSON.stringify({
           completed: completedIds,
           unlocked: deriveUnlockedIds(completedIds),
-          scores: Object.fromEntries(
+          scores: entriesToObject(
             Object.entries(state.levelScores).filter(([id]) =>
               completedIds.includes(Number(id))
             )
           ),
-          hints: Object.fromEntries(
+          hints: entriesToObject(
             Object.entries(state.hintUsage).filter(([id]) =>
               completedIds.includes(Number(id))
             )
@@ -941,7 +1056,7 @@ function showScreen(name) {
     stopBeamAnimation();
   }
 
-  window.scrollTo({ top: 0, behavior: "instant" });
+  window.scrollTo({ top: 0, behavior: "auto" });
 }
 
 function openModal(name) {
