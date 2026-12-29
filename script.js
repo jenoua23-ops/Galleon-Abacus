@@ -612,6 +612,26 @@ function getUnlockedLevelCount(verifiedIds = state.verifiedLevels) {
   return count;
 }
 
+function normalizeCompletedIds(ids) {
+  const validIds = new Set(
+    Array.isArray(ids)
+      ? ids.filter((id) => Number.isInteger(id) && LEVELS.some((level) => level.id === id))
+      : []
+  );
+  const completed = [];
+  for (const level of LEVELS) {
+    if (!validIds.has(level.id)) break;
+    completed.push(level.id);
+  }
+  return completed;
+}
+
+function deriveUnlockedIds(completedIds) {
+  const completedCount = normalizeCompletedIds(completedIds).length;
+  const unlockedCount = Math.min(LEVELS.length, completedCount + 1);
+  return LEVELS.slice(0, unlockedCount).map((level) => level.id);
+}
+
 function getIdealMoveCount(level, target = level.target) {
   const rods = level.rodCount;
   const digits = [];
@@ -674,16 +694,18 @@ function loadProgress() {
     const raw = window.localStorage && window.localStorage.getItem(PROGRESS_STORAGE_KEY);
     if (!raw) return;
     const parsed = JSON.parse(raw);
-    const ids = Array.isArray(parsed) ? parsed : parsed.verified;
-    if (!Array.isArray(ids)) return;
-    ids.forEach((id) => {
-      if (LEVELS.some((level) => level.id === id)) state.verifiedLevels.add(id);
-    });
-    if (!Array.isArray(parsed) && parsed.scores && typeof parsed.scores === "object") {
+    const rawIds = Array.isArray(parsed)
+      ? parsed
+      : parsed && Array.isArray(parsed.completed)
+        ? parsed.completed
+        : parsed && parsed.verified;
+    const completedIds = normalizeCompletedIds(rawIds);
+    completedIds.forEach((id) => state.verifiedLevels.add(id));
+    if (parsed && !Array.isArray(parsed) && parsed.scores && typeof parsed.scores === "object") {
       Object.entries(parsed.scores).forEach(([id, scoreData]) => {
         const levelId = Number(id);
         if (
-          LEVELS.some((level) => level.id === levelId) &&
+          completedIds.includes(levelId) &&
           scoreData &&
           Number.isFinite(scoreData.score) &&
           Number.isInteger(scoreData.stars)
@@ -697,11 +719,11 @@ function loadProgress() {
         }
       });
     }
-    if (!Array.isArray(parsed) && parsed.hints && typeof parsed.hints === "object") {
+    if (parsed && !Array.isArray(parsed) && parsed.hints && typeof parsed.hints === "object") {
       Object.entries(parsed.hints).forEach(([id, used]) => {
         const levelId = Number(id);
         if (
-          LEVELS.some((level) => level.id === levelId) &&
+          completedIds.includes(levelId) &&
           Number.isInteger(used)
         ) {
           state.hintUsage[levelId] = Math.max(0, Math.min(2, used));
@@ -716,12 +738,22 @@ function loadProgress() {
 function saveProgress() {
   try {
     if (window.localStorage) {
+      const completedIds = normalizeCompletedIds(Array.from(state.verifiedLevels));
       window.localStorage.setItem(
         PROGRESS_STORAGE_KEY,
         JSON.stringify({
-          verified: Array.from(state.verifiedLevels),
-          scores: state.levelScores,
-          hints: state.hintUsage
+          completed: completedIds,
+          unlocked: deriveUnlockedIds(completedIds),
+          scores: Object.fromEntries(
+            Object.entries(state.levelScores).filter(([id]) =>
+              completedIds.includes(Number(id))
+            )
+          ),
+          hints: Object.fromEntries(
+            Object.entries(state.hintUsage).filter(([id]) =>
+              completedIds.includes(Number(id))
+            )
+          )
         })
       );
     }
