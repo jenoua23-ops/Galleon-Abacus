@@ -34,6 +34,7 @@ const LEVELS = [
     difficulty: "Novice",
     rodCount: 3,
     target: 12,
+    timerSeconds: 180,
     objective: "Count 12 crates on the abacus and rotate the mirrors to light the beacon.",
     placeholderNote: "Phase 5: Rotate mirrors 90° to guide the sunbeam.",
     optics: {
@@ -55,6 +56,7 @@ const LEVELS = [
     difficulty: "Sailor",
     rodCount: 4,
     target: 47,
+    timerSeconds: 210,
     objective: "Count 47 supply barrels and bounce the lantern beam past the reef crates.",
     placeholderNote: "Phase 5: Watch for crate and wall collisions.",
     optics: {
@@ -76,6 +78,7 @@ const LEVELS = [
     difficulty: "Navigator",
     rodCount: 4,
     target: 168,
+    timerSeconds: 240,
     objective: "Log 168 spice chests and align all 3 brass mirrors to the lower beacon.",
     placeholderNote: "Phase 5: 3-mirror S-bend reflection.",
     optics: {
@@ -98,6 +101,7 @@ const LEVELS = [
     difficulty: "First Mate",
     rodCount: 5,
     target: 1205,
+    timerSeconds: 270,
     objective: "Log 1,205 knots and route the north lantern beam through 4 rotating mirrors.",
     placeholderNote: "Phase 5: 4-mirror zigzag navigation.",
     optics: {
@@ -121,6 +125,7 @@ const LEVELS = [
     difficulty: "Quartermaster",
     rodCount: 5,
     target: 4639,
+    timerSeconds: 300,
     objective: "Dial 4,639 doubloons and weave the sunbeam around 3 guarded crates.",
     placeholderNote: "Phase 5: 6×4 mirror chamber with tight turns.",
     optics: {
@@ -144,6 +149,7 @@ const LEVELS = [
     difficulty: "Captain",
     rodCount: 6,
     target: 25840,
+    timerSeconds: 330,
     objective: "Total 25,840 fleet supplies and align all 5 mirrors across the grand deck.",
     placeholderNote: "Phase 5: Finale 5-mirror reflection course.",
     optics: {
@@ -196,7 +202,15 @@ const state = {
   feedbackTimer: null,
   savedBadgeTimer: null,
   resetArmed: false,
-  resetArmTimer: null
+  resetArmTimer: null,
+  timerDurationMs: 0,
+  timerRemainingMs: 0,
+  timerDeadline: 0,
+  timerIntervalId: null,
+  timerRunning: false,
+  timerPaused: false,
+  timerTimedOut: false,
+  timerCompletionMs: 0
 };
 
 /** Cached DOM References */
@@ -249,9 +263,12 @@ function cacheDom() {
   dom.hudCurrent = document.getElementById("hud-current");
   dom.statCurrentPill = document.getElementById("stat-current-pill");
   dom.hudBeam = document.getElementById("hud-beam");
+  dom.hudTime = document.getElementById("hud-time");
+  dom.statTimePill = document.getElementById("stat-time-pill");
   dom.statBeamPill = document.getElementById("stat-beam-pill");
   dom.hudMoves = document.getElementById("hud-moves");
   dom.btnSoundToggle = document.getElementById("btn-sound-toggle");
+  dom.btnTimerRestart = document.getElementById("btn-timer-restart");
   dom.soundIcon = document.getElementById("sound-icon");
   dom.btnPause = document.getElementById("btn-pause");
 
@@ -307,6 +324,7 @@ function cacheDom() {
   dom.completeTarget = document.getElementById("complete-target");
   dom.completeMoves = document.getElementById("complete-moves");
   dom.completeRotations = document.getElementById("complete-rotations");
+  dom.completeTime = document.getElementById("complete-time");
   dom.completeScore = document.getElementById("complete-score");
   dom.completeStars = document.getElementById("complete-stars");
   dom.completeMessage = document.getElementById("complete-message");
@@ -320,6 +338,15 @@ function cacheDom() {
    ========================================================= */
 function formatNumber(num) {
   return num.toLocaleString("en-US");
+}
+
+function formatTime(ms, includeTenths = false) {
+  const safeMs = Math.max(0, ms);
+  const totalSeconds = Math.floor(safeMs / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  const tenths = Math.floor((safeMs % 1000) / 100);
+  return `${minutes}:${String(seconds).padStart(2, "0")}${includeTenths ? `.${tenths}` : ""}`;
 }
 
 function getPlaceLabel(power) {
@@ -353,6 +380,86 @@ function getCurrentLevel() {
 function getNextPlayableLevelIndex() {
   const firstUnverified = LEVELS.findIndex((lv) => !state.verifiedLevels.has(lv.id));
   return firstUnverified === -1 ? 0 : firstUnverified;
+}
+
+function clearTimerInterval() {
+  if (state.timerIntervalId !== null && typeof window.clearInterval === "function") {
+    window.clearInterval(state.timerIntervalId);
+  }
+  state.timerIntervalId = null;
+}
+
+function updateTimerDom() {
+  if (!dom.hudTime) return;
+  const remainingSeconds = Math.ceil(state.timerRemainingMs / 1000);
+  dom.hudTime.textContent = formatTime(remainingSeconds * 1000);
+  dom.hudTime.classList.toggle("is-timeout", state.timerTimedOut);
+  if (dom.statTimePill) {
+    dom.statTimePill.classList.toggle("is-timeout", state.timerTimedOut);
+  }
+}
+
+function handleTimerTimeout() {
+  clearTimerInterval();
+  state.timerRemainingMs = 0;
+  state.timerRunning = false;
+  state.timerPaused = false;
+  state.timerTimedOut = true;
+  state.timerCompletionMs = state.timerDurationMs;
+  updateTimerDom();
+  showFeedback("Time expired. Restart the level to try again.", false);
+}
+
+function tickTimer() {
+  if (!state.timerRunning || state.timerPaused) return;
+  state.timerRemainingMs = Math.max(0, state.timerDeadline - Date.now());
+  if (state.timerRemainingMs <= 0) {
+    handleTimerTimeout();
+    return;
+  }
+  updateTimerDom();
+}
+
+function startLevelTimer() {
+  clearTimerInterval();
+  const level = getCurrentLevel();
+  state.timerDurationMs = level.timerSeconds * 1000;
+  state.timerRemainingMs = state.timerDurationMs;
+  state.timerDeadline = Date.now() + state.timerDurationMs;
+  state.timerRunning = true;
+  state.timerPaused = false;
+  state.timerTimedOut = false;
+  state.timerCompletionMs = 0;
+  updateTimerDom();
+  if (typeof window.setInterval === "function") {
+    state.timerIntervalId = window.setInterval(tickTimer, 250);
+  }
+}
+
+function pauseTimer() {
+  if (!state.timerRunning || state.timerPaused) return;
+  state.timerRemainingMs = Math.max(0, state.timerDeadline - Date.now());
+  state.timerPaused = true;
+  clearTimerInterval();
+  updateTimerDom();
+}
+
+function resumeTimer() {
+  if (!state.timerRunning || !state.timerPaused || state.timerTimedOut) return;
+  state.timerDeadline = Date.now() + state.timerRemainingMs;
+  state.timerPaused = false;
+  if (typeof window.setInterval === "function") {
+    state.timerIntervalId = window.setInterval(tickTimer, 250);
+  }
+}
+
+function stopTimerForCompletion() {
+  if (!state.timerRunning) return;
+  clearTimerInterval();
+  state.timerRemainingMs = Math.max(0, state.timerDeadline - Date.now());
+  state.timerCompletionMs = Math.max(0, state.timerDurationMs - state.timerRemainingMs);
+  state.timerRunning = false;
+  state.timerPaused = false;
 }
 
 function getUnlockedLevelCount(verifiedIds = state.verifiedLevels) {
@@ -592,6 +699,12 @@ function showScreen(name) {
   });
   state.currentScreen = name;
 
+  if (name === "game") {
+    resumeTimer();
+  } else {
+    pauseTimer();
+  }
+
   if (name === "levels") {
     renderLevelGrid();
   }
@@ -609,6 +722,9 @@ function openModal(name) {
   const modal = dom.modals[name];
   if (!modal) return;
   modal.hidden = false;
+  if (state.currentScreen === "game" && name !== "complete") {
+    pauseTimer();
+  }
 
   const firstButton = modal.querySelector("button:not(.btn-close), .btn-close");
   if (firstButton) {
@@ -620,6 +736,9 @@ function closeModal(name) {
   const modal = dom.modals[name];
   if (modal) {
     modal.hidden = true;
+  }
+  if (state.currentScreen === "game" && name !== "complete") {
+    resumeTimer();
   }
 }
 
@@ -763,6 +882,7 @@ function startLevel(index) {
   renderMirrorBoard();
   renderAbacusBoard();
   showScreen("game");
+  startLevelTimer();
   updateMirrorTraceAndDom();
   updateHud();
 }
@@ -1305,6 +1425,27 @@ function resetBeads() {
   syncAbacusDom();
   updateHud();
   showFeedback("Beads cleared back to harbor zero.");
+}
+
+function restartLevel() {
+  cancelActiveDrag();
+  const level = getCurrentLevel();
+  state.rods = Array.from({ length: level.rodCount }, () => ({ upper: 0, lower: 0 }));
+  state.moves = 0;
+  state.history = [];
+  state.mirrors = level.optics.mirrors.map((m) => ({
+    r: m.r,
+    c: m.c,
+    type: m.initial,
+    initial: m.initial
+  }));
+  state.mirrorRotations = 0;
+  renderMirrorBoard();
+  renderAbacusBoard();
+  startLevelTimer();
+  updateMirrorTraceAndDom();
+  updateHud();
+  showFeedback("Level restarted. Timer reset.");
 }
 
 function cloneRods(rods) {
@@ -1923,7 +2064,13 @@ function verifyManifest() {
   const abacusOk = total === level.target;
   const beamOk = Boolean(state.lastTrace && state.lastTrace.lit);
 
+  if (state.timerTimedOut) {
+    showFeedback("Time expired. Restart the level to try again.");
+    return;
+  }
+
   if (abacusOk && beamOk) {
+    stopTimerForCompletion();
     const scoring = calculateLevelScore(level, state.moves, state.mirrorRotations);
     const previous = state.levelScores[level.id];
     if (!previous || scoring.score > previous.score) {
@@ -1945,6 +2092,7 @@ function verifyManifest() {
     if (dom.completeRotations) {
       dom.completeRotations.textContent = String(state.mirrorRotations);
     }
+    dom.completeTime.textContent = formatTime(state.timerCompletionMs, true);
       dom.completeScore.textContent = formatNumber(scoring.score);
       dom.completeStars.setAttribute(
         "aria-label",
@@ -2082,6 +2230,7 @@ function bindEvents() {
   });
   dom.btnPulseBeam.addEventListener("click", triggerBeamBurst);
   dom.btnResetMirrors.addEventListener("click", resetMirrors);
+  dom.btnTimerRestart.addEventListener("click", restartLevel);
   dom.btnUndo.addEventListener("click", undoLastMove);
   dom.btnReset.addEventListener("click", resetBeads);
   dom.btnVerify.addEventListener("click", verifyManifest);
@@ -2090,7 +2239,7 @@ function bindEvents() {
   dom.btnPauseResume.addEventListener("click", () => closeModal("pause"));
   dom.btnPauseRestart.addEventListener("click", () => {
     closeModal("pause");
-    resetBeads();
+    restartLevel();
   });
   dom.btnPauseSettings.addEventListener("click", () => showScreen("settings"));
   dom.btnPauseHelp.addEventListener("click", () => {
@@ -2111,7 +2260,7 @@ function bindEvents() {
   });
   dom.btnCompleteReplay.addEventListener("click", () => {
     closeModal("complete");
-    resetBeads();
+    restartLevel();
   });
   dom.btnCompleteChart.addEventListener("click", () => showScreen("levels"));
 

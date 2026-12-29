@@ -283,6 +283,10 @@
             <span class="stat-label">Beacon</span>
             <strong id="hud-beam" class="stat-value">Unlit</strong>
           </div>
+          <div class="stat-pill stat-time" id="stat-time-pill">
+            <span class="stat-label">Time</span>
+            <strong id="hud-time" class="stat-value">3:00</strong>
+          </div>
           <div class="stat-pill">
             <span class="stat-label">Moves</span>
             <strong id="hud-moves" class="stat-value">0</strong>
@@ -299,6 +303,9 @@
             title="Toggle sound effects"
           >
             <span id="sound-icon" aria-hidden="true">&#128264;</span>
+          </button>
+          <button id="btn-timer-restart" class="btn btn-nav" type="button" title="Restart this level and timer">
+            Restart
           </button>
           <button
             id="btn-pause"
@@ -589,7 +596,7 @@
             Puzzle solved! Mirrors aligned, beam validated, and cargo count matched.
           </p>
 
-          <dl class="complete-stats complete-stats-4">
+          <dl class="complete-stats complete-stats-5">
             <div>
               <dt>Target</dt>
               <dd id="complete-target">12</dd>
@@ -601,6 +608,10 @@
             <div>
               <dt>Rotations</dt>
               <dd id="complete-rotations">0</dd>
+            </div>
+            <div>
+              <dt>Time</dt>
+              <dd id="complete-time">0:00</dd>
             </div>
             <div>
               <dt>Score</dt>
