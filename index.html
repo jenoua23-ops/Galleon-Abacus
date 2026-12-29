@@ -41,7 +41,7 @@
           <span class="rivet rivet-bl" aria-hidden="true"></span>
           <span class="rivet rivet-br" aria-hidden="true"></span>
 
-          <span class="phase-pill">Phase 2 &bull; Pirate Main Menu</span>
+          <span class="phase-pill">Pirate Puzzle Adventure</span>
 
           <div class="crest-wrap">
             <img
@@ -132,11 +132,11 @@
 
       <main class="levels-main">
         <p class="chart-intro">
-          Select any chart below to inspect its placeholder layout and interactive abacus board.
+          Select a chart to solve its abacus and mirror puzzle.
         </p>
 
         <!-- Populated dynamically by script.js -->
-        <div id="level-grid" class="level-grid" role="list" aria-label="Level placeholders"></div>
+        <div id="level-grid" class="level-grid" role="list" aria-label="Playable levels"></div>
       </main>
     </section>
 
@@ -239,7 +239,7 @@
             <div class="setting-row">
               <div class="setting-info">
                 <span class="setting-label">Reset Chart Progress</span>
-                <p class="setting-desc">Clear all verified placeholder checkmarks from this session.</p>
+                <p class="setting-desc">Clear completed charts, scores, and unlocks from this browser.</p>
               </div>
               <button id="btn-reset-progress" class="btn btn-danger-outline" type="button">
                 Reset Progress
@@ -321,18 +321,18 @@
 
       <!-- Main Play Area -->
       <main class="game-main">
-        <!-- Placeholder objective strip -->
+        <!-- Level objective strip -->
         <div class="objective-strip panel-parchment">
           <div class="objective-copy">
-            <span class="placeholder-tag">Phase 7 &bull; Puzzle Logic</span>
+            <span class="placeholder-tag">Current Chart Objective</span>
             <p id="game-objective-text">
-              Slide the wooden beads to match the placeholder cargo manifest value.
+              Set the abacus target and align the mirror beam.
             </p>
           </div>
           <span id="game-rod-meta" class="rod-meta">3 Rods &bull; Base-10</span>
         </div>
 
-        <!-- Phase 7: Live Puzzle Validation Checklist -->
+        <!-- Live Puzzle Validation Checklist -->
         <div id="puzzle-status-bar" class="puzzle-status-bar" role="status" aria-live="polite" aria-label="Puzzle validation status">
           <span id="check-mirrors" class="check-pill is-pending">
             <span class="check-dot" aria-hidden="true"></span>
@@ -348,7 +348,7 @@
           </span>
         </div>
 
-        <!-- Phase 5: Interactive Rotating Mirrors Deck -->
+        <!-- Interactive Rotating Mirrors Deck -->
         <section id="mirror-panel" class="mirror-panel panel-pirate" aria-labelledby="mirror-heading">
           <span class="rivet rivet-tl" aria-hidden="true"></span>
           <span class="rivet rivet-tr" aria-hidden="true"></span>
@@ -357,7 +357,7 @@
 
           <div class="mirror-header">
             <div class="mirror-title-group">
-              <span class="placeholder-tag">Phase 5 &bull; Sunbeam Optics</span>
+              <span class="placeholder-tag">Sunbeam Optics</span>
               <h3 id="mirror-heading" class="mirror-title">Rotating Mirror Deck</h3>
             </div>
             <div class="mirror-header-controls">
@@ -524,7 +524,7 @@
         </div>
 
         <div class="controls-meta" id="controls-phase-note">
-          Phase 2: Pirate Main Menu &amp; Settings
+          Complete the chart objective to unlock the next level.
         </div>
       </footer>
     </section>
@@ -544,13 +544,13 @@
           <ul class="help-list">
             <li><strong>Upper Deck Bead (Crimson):</strong> Worth <strong>5</strong> times its rod value when pushed down to the brass beam.</li>
             <li><strong>Lower Cargo Beads (Gold):</strong> Worth <strong>1</strong> times the rod value each when pushed up to the brass beam.</li>
-            <li><strong>Rotating Mirrors (Phase 5):</strong> Click or press Enter/Space on any brass mirror to rotate it <strong>90&deg;</strong> (<code>/</code> &harr; <code>\</code>) and reflect the golden lantern beam around reef crates into the target beacon.</li>
+            <li><strong>Rotating Mirrors:</strong> Click or press Enter/Space on any brass mirror to rotate it <strong>90&deg;</strong> (<code>/</code> &harr; <code>\</code>) and reflect the golden lantern beam around reef crates into the target beacon.</li>
             <li><strong>Verify Manifest:</strong> Match the abacus target number <strong>and</strong> light the target beacon, then press <em>Verify Manifest</em>.</li>
             <li><strong>Mouse &amp; Touch:</strong> Click/tap beads to toggle, or <strong>drag &amp; flick</strong> them smoothly along the brass rod (linked beads slide together).</li>
             <li><strong>Keyboard Shortcuts:</strong> Focus a bead and press <code>&uarr;</code>/<code>&darr;</code> to slide, <code>Z</code> to undo, <code>R</code> to reset, and <code>Esc</code> to open or close the menu.</li>
           </ul>
           <div class="modal-note">
-            <strong>Phase 7 Puzzle Logic:</strong> Live mirror-arrangement, beam-path, and abacus validation with star ratings, <em>Hint</em> guidance, explicit success/failure feedback, and saved chart progress.
+            <strong>Puzzle Logic:</strong> Live mirror-arrangement, beam-path, and abacus validation with star ratings, <em>Hint</em> guidance, explicit success/failure feedback, and saved chart progress.
           </div>
         </div>
         <footer class="modal-footer">

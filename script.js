@@ -43,7 +43,7 @@ const LEVELS = [
     target: 12,
     timerSeconds: 180,
     objective: "Count 12 crates on the abacus and rotate the mirrors to light the beacon.",
-    placeholderNote: "Phase 5: Rotate mirrors 90° to guide the sunbeam.",
+    placeholderNote: "Rotate mirrors 90° to guide the sunbeam.",
     optics: {
       rows: 3,
       cols: 5,
@@ -65,7 +65,7 @@ const LEVELS = [
     target: 47,
     timerSeconds: 210,
     objective: "Count 47 supply barrels and bounce the lantern beam past the reef crates.",
-    placeholderNote: "Phase 5: Watch for crate and wall collisions.",
+    placeholderNote: "Watch for crate and wall collisions.",
     optics: {
       rows: 3,
       cols: 5,
@@ -87,7 +87,7 @@ const LEVELS = [
     target: 168,
     timerSeconds: 240,
     objective: "Log 168 spice chests and align all 3 brass mirrors to the lower beacon.",
-    placeholderNote: "Phase 5: 3-mirror S-bend reflection.",
+    placeholderNote: "3-mirror S-bend reflection.",
     optics: {
       rows: 4,
       cols: 5,
@@ -110,7 +110,7 @@ const LEVELS = [
     target: 1205,
     timerSeconds: 270,
     objective: "Log 1,205 knots and route the north lantern beam through 4 rotating mirrors.",
-    placeholderNote: "Phase 5: 4-mirror zigzag navigation.",
+    placeholderNote: "4-mirror zigzag navigation.",
     optics: {
       rows: 4,
       cols: 5,
@@ -134,7 +134,7 @@ const LEVELS = [
     target: 4639,
     timerSeconds: 300,
     objective: "Dial 4,639 doubloons and weave the sunbeam around 3 guarded crates.",
-    placeholderNote: "Phase 5: 6×4 mirror chamber with tight turns.",
+    placeholderNote: "6×4 mirror chamber with tight turns.",
     optics: {
       rows: 4,
       cols: 6,
@@ -158,7 +158,7 @@ const LEVELS = [
     target: 25840,
     timerSeconds: 330,
     objective: "Total 25,840 fleet supplies and align all 5 mirrors across the grand deck.",
-    placeholderNote: "Phase 5: Finale 5-mirror reflection course.",
+    placeholderNote: "Finale 5-mirror reflection course.",
     optics: {
       rows: 4,
       cols: 6,
@@ -183,7 +183,7 @@ const LEVELS = [
     target: 38124,
     timerSeconds: 360,
     objective: "Count 38,124 stormglass crates and route the beam through 6 turns.",
-    placeholderNote: "Extra Chart: 6-mirror stormglass zigzag.",
+    placeholderNote: "6-mirror stormglass zigzag.",
     optics: {
       rows: 4,
       cols: 6,
@@ -209,7 +209,7 @@ const LEVELS = [
     target: 72563,
     timerSeconds: 390,
     objective: "Log 72,563 tidewake barrels and weave the beam through 4 mirrors.",
-    placeholderNote: "Extra Chart: Long south-to-north return.",
+    placeholderNote: "Long south-to-north return.",
     optics: {
       rows: 5,
       cols: 6,
@@ -233,7 +233,7 @@ const LEVELS = [
     target: 142907,
     timerSeconds: 420,
     objective: "Total 142,907 atlas coins and solve the 5-mirror return course.",
-    placeholderNote: "Extra Chart: North launch with a double return.",
+    placeholderNote: "North launch with a double return.",
     optics: {
       rows: 5,
       cols: 7,
@@ -258,7 +258,7 @@ const LEVELS = [
     target: 506321,
     timerSeconds: 450,
     objective: "Balance 506,321 final fleet supplies across the 6-mirror grand course.",
-    placeholderNote: "Extra Chart: Finale 6-mirror grand course.",
+    placeholderNote: "Finale 6-mirror grand course.",
     optics: {
       rows: 5,
       cols: 7,
@@ -544,43 +544,43 @@ function playTone({
 
 function playButtonClick() {
   if (!state.settings.soundEnabled) return;
-  playTone({ frequency: 520, duration: 0.055, type: "square", volume: 0.035 });
+  playTone({ frequency: 560, duration: 0.045, type: "triangle", volume: 0.028 });
 }
 
 function playMirrorRotation() {
   if (!state.settings.soundEnabled) return;
-  playTone({ frequency: 330, duration: 0.08, type: "triangle", volume: 0.055 });
+  playTone({ frequency: 360, duration: 0.07, type: "triangle", volume: 0.048 });
   playTone({
-    frequency: 660,
+    frequency: 720,
     duration: 0.09,
     type: "sine",
-    volume: 0.045,
+    volume: 0.038,
     delay: 0.045
   });
 }
 
 function playPuzzleSuccess() {
   if (!state.settings.soundEnabled) return;
-  [523, 659, 784, 1047].forEach((frequency, index) => {
+  [523, 659, 784, 1047, 1319].forEach((frequency, index) => {
     playTone({
       frequency,
-      duration: 0.18,
+      duration: 0.16,
       type: "sine",
-      volume: 0.09,
-      delay: index * 0.11
+      volume: 0.075,
+      delay: index * 0.095
     });
   });
 }
 
 function playPuzzleFailure() {
   if (!state.settings.soundEnabled) return;
-  playTone({ frequency: 220, duration: 0.18, type: "sawtooth", volume: 0.06 });
+  playTone({ frequency: 196, duration: 0.16, type: "triangle", volume: 0.055 });
   playTone({
-    frequency: 164,
+    frequency: 146,
     duration: 0.24,
-    type: "sawtooth",
-    volume: 0.055,
-    delay: 0.14
+    type: "triangle",
+    volume: 0.05,
+    delay: 0.12
   });
 }
 
