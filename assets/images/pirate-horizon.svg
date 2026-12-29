@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <!-- Dramatic pirate twilight sky -->
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#040d18"/>
+      <stop offset="32%" stop-color="#0b2036"/>
+      <stop offset="56%" stop-color="#1d3c57"/>
+      <stop offset="70%" stop-color="#4d3d42"/>
+      <stop offset="80%" stop-color="#8b5531"/>
+      <stop offset="100%" stop-color="#071522"/>
+    </linearGradient>
+
+    <!-- Full golden moon glow -->
+    <radialGradient id="moonGlow" cx="76%" cy="32%" r="28%">
+      <stop offset="0%" stop-color="#ffeab0" stop-opacity="0.95"/>
+      <stop offset="14%" stop-color="#f7ca6d" stop-opacity="0.5"/>
+      <stop offset="45%" stop-color="#c97b38" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0b2036" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Moon reflection path across the sea -->
+    <linearGradient id="moonReflect" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffd98a" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#c9853b" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#071522" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Distant ocean gradient -->
+    <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1c354c"/>
+      <stop offset="35%" stop-color="#0f2538"/>
+      <stop offset="100%" stop-color="#050f19"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky base -->
+  <rect width="1440" height="900" fill="url(#sky)"/>
+  <rect width="1440" height="900" fill="url(#moonGlow)"/>
+
+  <!-- Crisp stars -->
+  <g fill="#fff4d6">
+    <circle cx="96" cy="84" r="1.4" opacity="0.85"/>
+    <circle cx="212" cy="146" r="1" opacity="0.6"/>
+    <circle cx="338" cy="68" r="1.6" opacity="0.9"/>
+    <circle cx="465" cy="132" r="1" opacity="0.55"/>
+    <circle cx="582" cy="76" r="1.3" opacity="0.75"/>
+    <circle cx="695" cy="160" r="1.1" opacity="0.6"/>
+    <circle cx="814" cy="92" r="1.5" opacity="0.82"/>
+    <circle cx="928" cy="58" r="1.2" opacity="0.7"/>
+    <circle cx="1015" cy="142" r="1" opacity="0.5"/>
+    <circle cx="1220" cy="88" r="1.6" opacity="0.88"/>
+    <circle cx="1312" cy="154" r="1.1" opacity="0.65"/>
+    <circle cx="1386" cy="72" r="1.4" opacity="0.8"/>
+    <circle cx="144" cy="242" r="1" opacity="0.45"/>
+    <circle cx="390" cy="218" r="1.2" opacity="0.55"/>
+    <circle cx="628" cy="236" r="0.9" opacity="0.45"/>
+    <circle cx="1276" cy="228" r="1.1" opacity="0.52"/>
+  </g>
+
+  <!-- Full Moon -->
+  <circle cx="1095" cy="288" r="64" fill="#fff0c4" opacity="0.95"/>
+  <circle cx="1076" cy="274" r="12" fill="#e5c888" opacity="0.28"/>
+  <circle cx="1116" cy="306" r="18" fill="#e5c888" opacity="0.22"/>
+  <circle cx="1112" cy="264" r="8" fill="#e5c888" opacity="0.2"/>
+
+  <!-- Layered stylized pirate-map clouds -->
+  <g fill="#12273c" opacity="0.58">
+    <path d="M-40 318 C90 282 220 296 310 326 C380 302 470 306 540 332 C610 344 650 356 670 364 L-40 364 Z"/>
+    <path d="M770 358 C840 330 920 334 995 352 C1065 322 1170 326 1260 354 C1340 336 1410 342 1480 356 L1480 384 L770 384 Z"/>
+  </g>
+  <g fill="#0c1c2c" opacity="0.45">
+    <path d="M880 248 C945 224 1030 232 1085 256 C1130 242 1190 246 1235 266 L860 266 Z"/>
+    <path d="M120 184 C190 158 290 166 360 194 C415 182 470 188 510 206 L100 206 Z"/>
+  </g>
+
+  <!-- Distant volcanic / cove islands on left & right horizon -->
+  <path d="M0 640 L0 548 C48 538 86 502 128 492 C164 484 198 518 242 522 C288 526 322 504 358 538 C394 570 438 606 490 640 Z" fill="#091726"/>
+  <!-- Tiny distant lighthouse/beacon lantern on cove cliff -->
+  <path d="M122 494 L126 472 L134 472 L138 494 Z" fill="#0d2033"/>
+  <circle cx="130" cy="470" r="4" fill="#ffd97a"/>
+  <circle cx="130" cy="470" r="14" fill="#ffd97a" opacity="0.22"/>
+
+  <path d="M1080 640 C1140 606 1190 562 1252 544 C1308 528 1358 516 1440 500 L1440 640 Z" fill="#081523"/>
+
+  <!-- Subtle distant sea stacks -->
+  <path d="M498 640 L516 610 L534 618 L546 640 Z" fill="#0b1b2b"/>
+  <path d="M926 640 L942 602 L958 614 L978 640 Z" fill="#0b1b2b"/>
+
+  <!-- Ocean base plane -->
+  <rect x="0" y="622" width="1440" height="278" fill="url(#seaGrad)"/>
+  <line x1="0" y1="622" x2="1440" y2="622" stroke="#d9a15d" stroke-opacity="0.32" stroke-width="2"/>
+
+  <!-- Shimmering moon reflection on water -->
+  <path d="M1050 622 L1140 622 L1220 890 L965 890 Z" fill="url(#moonReflect)"/>
+  <g fill="#ffe19c" opacity="0.4">
+    <rect x="1062" y="636" width="66" height="3" rx="1.5"/>
+    <rect x="1044" y="654" width="102" height="3.5" rx="1.5"/>
+    <rect x="1070" y="676" width="54" height="3" rx="1.5"/>
+    <rect x="1022" y="704" width="144" height="4" rx="2"/>
+    <rect x="1052" y="738" width="88" height="4" rx="2"/>
+    <rect x="1006" y="778" width="176" height="5" rx="2.5" opacity="0.65"/>
+  </g>
+</svg>

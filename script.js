@@ -1,13 +1,15 @@
 /* =========================================================
-   GALLEON ABACUS — PHASE 1 FOUNDATION SCRIPT
+   GALLEON ABACUS — PHASE 2: PIRATE MAIN MENU & SETTINGS
    Pure Vanilla JavaScript (No Frameworks)
    ========================================================= */
 
 "use strict";
 
+const STORAGE_KEY = "galleon_abacus_settings_v1";
+
 /**
  * 6 Level Placeholder Configurations
- * Phase 1 keeps all 6 levels unlocked so every placeholder screen
+ * All 6 levels remain unlocked so every placeholder screen
  * and responsive rod layout can be inspected and verified.
  */
 const LEVELS = [
@@ -19,7 +21,7 @@ const LEVELS = [
     rodCount: 3,
     target: 12,
     objective: "Placeholder: Count 12 harbor crates onto the 3-rod deck abacus.",
-    placeholderNote: "Phase 2 will add tutorial prompts & cargo sprite icons."
+    placeholderNote: "Future phase: tutorial prompts & cargo sprite icons."
   },
   {
     id: 2,
@@ -29,7 +31,7 @@ const LEVELS = [
     rodCount: 4,
     target: 47,
     objective: "Placeholder: Balance 47 supply barrels using upper and lower beads.",
-    placeholderNote: "Phase 2 will introduce move-limit par targets."
+    placeholderNote: "Future phase: move-limit par targets."
   },
   {
     id: 3,
@@ -39,7 +41,7 @@ const LEVELS = [
     rodCount: 4,
     target: 168,
     objective: "Placeholder: Record 168 spice chests across the 4-rod cargo ledger.",
-    placeholderNote: "Phase 2 will add multi-step manifest additions."
+    placeholderNote: "Future phase: multi-step manifest additions."
   },
   {
     id: 4,
@@ -49,7 +51,7 @@ const LEVELS = [
     rodCount: 5,
     target: 1205,
     objective: "Placeholder: Log 1,205 nautical knots and rations across 5 rods.",
-    placeholderNote: "Phase 2 will add storm-shift bead constraints."
+    placeholderNote: "Future phase: storm-shift bead constraints."
   },
   {
     id: 5,
@@ -59,7 +61,7 @@ const LEVELS = [
     rodCount: 5,
     target: 4639,
     objective: "Placeholder: Dial 4,639 doubloons to inspect the 5-rod lockbox.",
-    placeholderNote: "Phase 2 will add locked-rod puzzle twists."
+    placeholderNote: "Future phase: locked-rod puzzle twists."
   },
   {
     id: 6,
@@ -69,19 +71,30 @@ const LEVELS = [
     rodCount: 6,
     target: 25840,
     objective: "Placeholder: Total 25,840 fleet supplies across all 6 rods.",
-    placeholderNote: "Phase 2 will add timed armada finale rules."
+    placeholderNote: "Future phase: timed armada finale rules."
   }
 ];
 
-/** Application State (session-only in Phase 1) */
+const DEFAULT_SETTINGS = {
+  soundEnabled: false,
+  musicEnabled: false,
+  volume: 70,
+  animationsEnabled: true
+};
+
+/** Application State */
 const state = {
   currentScreen: "title",
+  previousScreen: "title",
   currentLevelIndex: 0,
-  rods: [], // [{ upper: 0 | 1, lower: 0..4 }, ...] ordered left-to-right (highest to 1s)
+  rods: [], // [{ upper: 0 | 1, lower: 0..4 }, ...] left-to-right (highest to 1s)
   moves: 0,
-  soundEnabled: false,
+  settings: { ...DEFAULT_SETTINGS },
   verifiedLevels: new Set(),
-  feedbackTimer: null
+  feedbackTimer: null,
+  savedBadgeTimer: null,
+  resetArmed: false,
+  resetArmTimer: null
 };
 
 /** Cached DOM References */
@@ -91,6 +104,7 @@ function cacheDom() {
   dom.screens = {
     title: document.getElementById("screen-title"),
     levels: document.getElementById("screen-levels"),
+    settings: document.getElementById("screen-settings"),
     game: document.getElementById("screen-game")
   };
 
@@ -100,16 +114,30 @@ function cacheDom() {
     complete: document.getElementById("modal-complete")
   };
 
-  // Title controls
+  // Main Menu controls
   dom.btnPlay = document.getElementById("btn-play");
-  dom.btnQuickStart = document.getElementById("btn-quick-start");
+  dom.btnLevels = document.getElementById("btn-levels");
+  dom.btnSettings = document.getElementById("btn-settings");
   dom.btnTitleHelp = document.getElementById("btn-title-help");
+  dom.menuProgressBadge = document.getElementById("menu-progress-badge");
 
   // Level select controls
   dom.btnLevelsBack = document.getElementById("btn-levels-back");
   dom.btnLevelsHelp = document.getElementById("btn-levels-help");
   dom.levelsProgress = document.getElementById("levels-progress");
   dom.levelGrid = document.getElementById("level-grid");
+
+  // Settings controls
+  dom.btnSettingsBack = document.getElementById("btn-settings-back");
+  dom.btnSettingsMenu = document.getElementById("btn-settings-menu");
+  dom.settingsSavedStatus = document.getElementById("settings-saved-status");
+  dom.toggleSfx = document.getElementById("toggle-sfx");
+  dom.toggleMusic = document.getElementById("toggle-music");
+  dom.rangeVolume = document.getElementById("range-volume");
+  dom.volumeValue = document.getElementById("volume-value");
+  dom.toggleMotion = document.getElementById("toggle-motion");
+  dom.btnResetProgress = document.getElementById("btn-reset-progress");
+  dom.settingsFeedback = document.getElementById("settings-feedback");
 
   // Game HUD & board
   dom.btnGameLevels = document.getElementById("btn-game-levels");
@@ -138,6 +166,7 @@ function cacheDom() {
   // Pause modal controls
   dom.btnPauseResume = document.getElementById("btn-pause-resume");
   dom.btnPauseRestart = document.getElementById("btn-pause-restart");
+  dom.btnPauseSettings = document.getElementById("btn-pause-settings");
   dom.btnPauseHelp = document.getElementById("btn-pause-help");
   dom.btnPauseLevels = document.getElementById("btn-pause-levels");
   dom.btnPauseHome = document.getElementById("btn-pause-home");
@@ -152,7 +181,7 @@ function cacheDom() {
 }
 
 /* =========================================================
-   HELPERS
+   HELPERS & SETTINGS STORAGE
    ========================================================= */
 function formatNumber(num) {
   return num.toLocaleString("en-US");
@@ -186,6 +215,98 @@ function getCurrentLevel() {
   return LEVELS[state.currentLevelIndex];
 }
 
+function getNextPlayableLevelIndex() {
+  const firstUnverified = LEVELS.findIndex((lv) => !state.verifiedLevels.has(lv.id));
+  return firstUnverified === -1 ? 0 : firstUnverified;
+}
+
+function loadSettings() {
+  try {
+    const raw = window.localStorage && window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (typeof parsed.soundEnabled === "boolean") state.settings.soundEnabled = parsed.soundEnabled;
+    if (typeof parsed.musicEnabled === "boolean") state.settings.musicEnabled = parsed.musicEnabled;
+    if (typeof parsed.animationsEnabled === "boolean") state.settings.animationsEnabled = parsed.animationsEnabled;
+    if (typeof parsed.volume === "number" && parsed.volume >= 0 && parsed.volume <= 100) {
+      state.settings.volume = Math.round(parsed.volume);
+    }
+  } catch {
+    // Ignore storage errors (e.g., restricted file:// contexts)
+  }
+}
+
+function saveSettings() {
+  try {
+    if (window.localStorage) {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.settings));
+    }
+  } catch {
+    // Ignore storage write errors gracefully
+  }
+  flashSavedPill();
+}
+
+function flashSavedPill() {
+  if (!dom.settingsSavedStatus) return;
+  dom.settingsSavedStatus.textContent = "Saved";
+  dom.settingsSavedStatus.classList.add("is-flash");
+  if (state.savedBadgeTimer) clearTimeout(state.savedBadgeTimer);
+  state.savedBadgeTimer = setTimeout(() => {
+    dom.settingsSavedStatus.classList.remove("is-flash");
+  }, 320);
+}
+
+function applySettingsToDom() {
+  // Audio switches & volume
+  syncSwitch(dom.toggleSfx, state.settings.soundEnabled);
+  syncSwitch(dom.toggleMusic, state.settings.musicEnabled);
+  syncSwitch(dom.toggleMotion, state.settings.animationsEnabled);
+
+  dom.rangeVolume.value = String(state.settings.volume);
+  dom.volumeValue.textContent = `${state.settings.volume}%`;
+
+  // Sync game HUD sound toggle button
+  dom.btnSoundToggle.setAttribute("aria-pressed", String(state.settings.soundEnabled));
+  dom.soundIcon.innerHTML = state.settings.soundEnabled ? "&#128266;" : "&#128264;";
+
+  // Apply motion preference class on body
+  if (document.body && document.body.classList) {
+    document.body.classList.toggle("reduce-motion", !state.settings.animationsEnabled);
+  }
+}
+
+function syncSwitch(buttonEl, isOn) {
+  if (!buttonEl) return;
+  buttonEl.classList.toggle("is-on", isOn);
+  buttonEl.setAttribute("aria-checked", String(isOn));
+  const textEl = buttonEl.querySelector(".switch-text");
+  if (textEl) {
+    textEl.textContent = isOn ? "On" : "Off";
+  }
+}
+
+function disarmResetProgress() {
+  state.resetArmed = false;
+  if (state.resetArmTimer) {
+    clearTimeout(state.resetArmTimer);
+    state.resetArmTimer = null;
+  }
+  dom.btnResetProgress.classList.remove("is-armed");
+  dom.btnResetProgress.textContent = "Reset Progress";
+}
+
+function updateProgressBadges() {
+  const verifiedCount = state.verifiedLevels.size;
+  const label = `${verifiedCount} / ${LEVELS.length}`;
+  if (dom.menuProgressBadge) {
+    dom.menuProgressBadge.textContent = `${label} Charts Verified`;
+  }
+  if (dom.levelsProgress) {
+    dom.levelsProgress.textContent = `${label} Placeholders Verified`;
+  }
+}
+
 function showFeedback(message, isSuccess = false) {
   if (state.feedbackTimer) {
     clearTimeout(state.feedbackTimer);
@@ -214,8 +335,16 @@ function clearFeedback() {
    SCREEN & MODAL NAVIGATION
    ========================================================= */
 function showScreen(name) {
+  if (!dom.screens[name]) return;
+
   closeAllModals();
   clearFeedback();
+
+  if (name === "settings" && state.currentScreen !== "settings") {
+    state.previousScreen = state.currentScreen;
+    disarmResetProgress();
+    dom.settingsFeedback.hidden = true;
+  }
 
   Object.entries(dom.screens).forEach(([key, el]) => {
     el.classList.toggle("active", key === name);
@@ -224,6 +353,9 @@ function showScreen(name) {
 
   if (name === "levels") {
     renderLevelGrid();
+  }
+  if (name === "title") {
+    updateProgressBadges();
   }
 
   window.scrollTo({ top: 0, behavior: "instant" });
@@ -262,8 +394,7 @@ function getOpenModalName() {
    LEVEL SELECT RENDERING
    ========================================================= */
 function renderLevelGrid() {
-  const verifiedCount = state.verifiedLevels.size;
-  dom.levelsProgress.textContent = `${verifiedCount} / ${LEVELS.length} Placeholders Verified`;
+  updateProgressBadges();
 
   const fragment = document.createDocumentFragment();
 
@@ -455,14 +586,14 @@ function syncAbacusDom() {
     const rodEl = dom.abacusRods.querySelector(`.abacus-rod[data-rod-index="${rodIdx}"]`);
     if (!rodEl) return;
 
-    const upperBead = rodEl.querySelector('.bead-upper');
+    const upperBead = rodEl.querySelector(".bead-upper");
     if (upperBead) {
       const isActive = rodState.upper === 1;
       upperBead.classList.toggle("is-active", isActive);
       upperBead.setAttribute("aria-pressed", String(isActive));
     }
 
-    const lowerBeads = rodEl.querySelectorAll('.bead-lower');
+    const lowerBeads = rodEl.querySelectorAll(".bead-lower");
     lowerBeads.forEach((beadEl, beadIdx) => {
       const isActive = beadIdx < rodState.lower;
       beadEl.classList.toggle("is-active", isActive);
@@ -502,9 +633,6 @@ function toggleLowerBead(rodIdx, beadIdx) {
   const rod = state.rods[rodIdx];
   if (!rod) return;
 
-  // Classic soroban sliding rule:
-  // If clicking an inactive bead, push it and beads above it up toward the beam.
-  // If clicking an active bead, drop it and beads below it back down.
   const isCurrentlyActive = beadIdx < rod.lower;
   const nextLower = isCurrentlyActive ? beadIdx : beadIdx + 1;
 
@@ -533,6 +661,7 @@ function verifyManifest() {
 
   if (total === level.target) {
     state.verifiedLevels.add(level.id);
+    updateProgressBadges();
     dom.completeLevelLabel.textContent = `Level ${level.code} • ${level.title}`;
     dom.completeTarget.textContent = formatNumber(level.target);
     dom.completeMoves.textContent = String(state.moves);
@@ -548,35 +677,92 @@ function verifyManifest() {
   }
 }
 
-function toggleSoundStub() {
-  state.soundEnabled = !state.soundEnabled;
-  dom.btnSoundToggle.setAttribute("aria-pressed", String(state.soundEnabled));
-  dom.soundIcon.innerHTML = state.soundEnabled ? "&#128266;" : "&#128264;";
+function toggleSoundEffects() {
+  state.settings.soundEnabled = !state.settings.soundEnabled;
+  applySettingsToDom();
+  saveSettings();
   if (state.currentScreen === "game") {
     showFeedback(
-      state.soundEnabled
-        ? "Audio toggled ON (sound effects planned for Phase 2)."
-        : "Audio toggled OFF."
+      state.settings.soundEnabled
+        ? "Sound effects enabled (audio files planned for a later phase)."
+        : "Sound effects muted."
     );
   }
+}
+
+function handleResetProgressClick() {
+  if (!state.resetArmed) {
+    state.resetArmed = true;
+    dom.btnResetProgress.classList.add("is-armed");
+    dom.btnResetProgress.textContent = "Confirm Reset?";
+    dom.settingsFeedback.textContent = "Click again within 4 seconds to clear all verified chart checkmarks.";
+    dom.settingsFeedback.hidden = false;
+
+    state.resetArmTimer = setTimeout(() => {
+      disarmResetProgress();
+      dom.settingsFeedback.hidden = true;
+    }, 4000);
+    return;
+  }
+
+  state.verifiedLevels.clear();
+  updateProgressBadges();
+  renderLevelGrid();
+  disarmResetProgress();
+  dom.settingsFeedback.textContent = "Chart progress cleared. All 6 placeholder levels are ready to verify again.";
+  dom.settingsFeedback.hidden = false;
 }
 
 /* =========================================================
    EVENT BINDING
    ========================================================= */
 function bindEvents() {
-  // Title Screen
-  dom.btnPlay.addEventListener("click", () => showScreen("levels"));
-  dom.btnQuickStart.addEventListener("click", () => startLevel(0));
+  // Pirate Main Menu
+  dom.btnPlay.addEventListener("click", () => startLevel(getNextPlayableLevelIndex()));
+  dom.btnLevels.addEventListener("click", () => showScreen("levels"));
+  dom.btnSettings.addEventListener("click", () => showScreen("settings"));
   dom.btnTitleHelp.addEventListener("click", () => openModal("help"));
 
   // Level Select Screen
   dom.btnLevelsBack.addEventListener("click", () => showScreen("title"));
   dom.btnLevelsHelp.addEventListener("click", () => openModal("help"));
 
+  // Settings Screen
+  dom.btnSettingsBack.addEventListener("click", () => {
+    const returnTarget = state.previousScreen === "game" ? "game" : "title";
+    showScreen(returnTarget);
+  });
+  dom.btnSettingsMenu.addEventListener("click", () => showScreen("title"));
+
+  dom.toggleSfx.addEventListener("click", () => {
+    state.settings.soundEnabled = !state.settings.soundEnabled;
+    applySettingsToDom();
+    saveSettings();
+  });
+
+  dom.toggleMusic.addEventListener("click", () => {
+    state.settings.musicEnabled = !state.settings.musicEnabled;
+    applySettingsToDom();
+    saveSettings();
+  });
+
+  dom.rangeVolume.addEventListener("input", () => {
+    state.settings.volume = Number(dom.rangeVolume.value);
+    dom.volumeValue.textContent = `${state.settings.volume}%`;
+    saveSettings();
+  });
+
+  dom.toggleMotion.addEventListener("click", () => {
+    state.settings.animationsEnabled = !state.settings.animationsEnabled;
+    applySettingsToDom();
+    saveSettings();
+  });
+
+  dom.btnResetProgress.addEventListener("click", handleResetProgressClick);
+
   // Game HUD & Bottom Controls
   dom.btnGameLevels.addEventListener("click", () => showScreen("levels"));
-  dom.btnSoundToggle.addEventListener("click", toggleSoundStub);
+  dom.btnSoundToggle.addEventListener("click", toggleSoundEffects);
   dom.btnPause.addEventListener("click", () => openModal("pause"));
 
   dom.btnPrevLevel.addEventListener("click", () => {
@@ -598,6 +784,7 @@ function bindEvents() {
     closeModal("pause");
     resetBeads();
   });
+  dom.btnPauseSettings.addEventListener("click", () => showScreen("settings"));
   dom.btnPauseHelp.addEventListener("click", () => {
     closeModal("pause");
     openModal("help");
@@ -644,6 +831,10 @@ function bindEvents() {
         closeModal(openModalName);
       } else if (state.currentScreen === "game") {
         openModal("pause");
+      } else if (state.currentScreen === "settings") {
+        showScreen(state.previousScreen === "game" ? "game" : "title");
+      } else if (state.currentScreen === "levels") {
+        showScreen("title");
       }
       return;
     }
@@ -661,6 +852,8 @@ function bindEvents() {
    ========================================================= */
 function init() {
   cacheDom();
+  loadSettings();
+  applySettingsToDom();
   renderLevelGrid();
   bindEvents();
 }

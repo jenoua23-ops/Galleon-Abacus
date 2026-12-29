@@ -3,55 +3,114 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Galleon Abacus — A 2D nautical counting puzzle game foundation built with vanilla HTML, CSS, and JavaScript." />
-  <title>Galleon Abacus — Phase 1 Foundation</title>
+  <meta name="description" content="Galleon Abacus — A pirate-themed 2D maritime counting puzzle game built with vanilla HTML, CSS, and JavaScript." />
+  <title>Galleon Abacus — Pirate Main Menu</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Decorative animated ocean backdrop (pure CSS + local SVG) -->
+  <!-- Decorative pirate twilight ocean backdrop (pure CSS + local SVGs) -->
   <div class="ocean-backdrop" aria-hidden="true">
+    <div class="horizon-scene"></div>
     <div class="compass-watermark"></div>
+    <div class="embers-layer">
+      <span class="ember e1"></span>
+      <span class="ember e2"></span>
+      <span class="ember e3"></span>
+      <span class="ember e4"></span>
+      <span class="ember e5"></span>
+      <span class="ember e6"></span>
+    </div>
+    <img src="assets/images/pirate-ship.svg" alt="" class="floating-galleon" width="320" height="260" />
     <div class="wave-layer wave-back"></div>
     <div class="wave-layer wave-mid"></div>
     <div class="wave-layer wave-front"></div>
+    <div class="vignette-overlay"></div>
   </div>
 
   <!-- Main App Shell -->
   <div id="app" class="app-shell">
 
-    <!-- ==================== TITLE / HOME SCREEN ==================== -->
+    <!-- ==================== PIRATE MAIN MENU SCREEN ==================== -->
     <section id="screen-title" class="screen active" aria-labelledby="game-title">
-      <div class="title-card panel-brass">
-        <span class="phase-pill">Phase 1 • Foundation Build</span>
+      <div class="menu-stage">
+        <div class="title-card panel-pirate">
+          <!-- Decorative brass corner rivets -->
+          <span class="rivet rivet-tl" aria-hidden="true"></span>
+          <span class="rivet rivet-tr" aria-hidden="true"></span>
+          <span class="rivet rivet-bl" aria-hidden="true"></span>
+          <span class="rivet rivet-br" aria-hidden="true"></span>
 
-        <img
-          src="assets/images/galleon-crest.svg"
-          alt="Galleon Abacus nautical crest"
-          class="crest-image"
-          width="168"
-          height="130"
-        />
+          <span class="phase-pill">Phase 2 &bull; Pirate Main Menu</span>
 
-        <h1 id="game-title" class="game-title">Galleon Abacus</h1>
-        <p class="game-subtitle">2D Maritime Counting &amp; Puzzle Ledger</p>
+          <div class="crest-wrap">
+            <img
+              src="assets/images/galleon-crest.svg"
+              alt="Galleon Abacus nautical crest"
+              class="crest-image"
+              width="164"
+              height="128"
+            />
+          </div>
 
-        <div class="title-actions">
-          <button id="btn-play" class="btn btn-primary btn-lg" type="button">
-            Set Sail
+          <header class="title-header">
+            <h1 id="game-title" class="game-title">Galleon Abacus</h1>
+            <div class="title-ribbon" aria-hidden="false">
+              <span class="ribbon-wing wing-left" aria-hidden="true"></span>
+              <p class="game-subtitle">Chart the Seas &bull; Master the Count</p>
+              <span class="ribbon-wing wing-right" aria-hidden="true"></span>
+            </div>
+          </header>
+
+          <!-- Primary Main Menu Navigation Buttons -->
+          <nav class="menu-actions" aria-label="Main Menu">
+            <button id="btn-play" class="btn menu-btn menu-btn-play" type="button">
+              <svg class="btn-icon-svg icon-play" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5.5v13l10.5-6.5L8 5.5z" fill="currentColor"/>
+              </svg>
+              <span class="menu-btn-label">Play</span>
+              <span class="menu-btn-arrow" aria-hidden="true">&rsaquo;</span>
+            </button>
+
+            <button id="btn-levels" class="btn menu-btn menu-btn-levels" type="button">
+              <svg class="btn-icon-svg icon-compass" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+                <polygon points="12,5.5 14.5,12 12,18.5 9.5,12" fill="currentColor"/>
+                <circle cx="12" cy="12" r="1.4" fill="#0d2336"/>
+              </svg>
+              <span class="menu-btn-label">Levels</span>
+              <span class="menu-btn-arrow" aria-hidden="true">&rsaquo;</span>
+            </button>
+
+            <button id="btn-settings" class="btn menu-btn menu-btn-settings" type="button">
+              <svg class="btn-icon-svg icon-wheel" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
+                <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <line x1="12" y1="2.5" x2="12" y2="6.5"/>
+                  <line x1="12" y1="17.5" x2="12" y2="21.5"/>
+                  <line x1="2.5" y1="12" x2="6.5" y2="12"/>
+                  <line x1="17.5" y1="12" x2="21.5" y2="12"/>
+                  <line x1="5.3" y1="5.3" x2="8.1" y2="8.1"/>
+                  <line x1="15.9" y1="15.9" x2="18.7" y2="18.7"/>
+                  <line x1="18.7" y1="5.3" x2="15.9" y2="8.1"/>
+                  <line x1="8.1" y1="15.9" x2="5.3" y2="18.7"/>
+                </g>
+              </svg>
+              <span class="menu-btn-label">Settings</span>
+              <span class="menu-btn-arrow" aria-hidden="true">&rsaquo;</span>
+            </button>
+          </nav>
+
+          <button id="btn-title-help" class="menu-help-link" type="button">
+            How to Play &amp; Abacus Guide
           </button>
-          <button id="btn-quick-start" class="btn btn-secondary" type="button">
-            Quick Start (Level 1)
-          </button>
-          <button id="btn-title-help" class="btn btn-ghost" type="button">
-            How to Play
-          </button>
+
+          <footer class="title-footer">
+            <span id="menu-progress-badge">0 / 6 Charts Verified</span>
+            <span aria-hidden="true">&bull;</span>
+            <span>Vanilla HTML / CSS / JS</span>
+          </footer>
         </div>
-
-        <footer class="title-footer">
-          <span>6 Placeholder Levels Ready</span>
-          <span aria-hidden="true">•</span>
-          <span>Vanilla HTML / CSS / JS</span>
-        </footer>
       </div>
     </section>
 
@@ -59,7 +118,7 @@
     <section id="screen-levels" class="screen" aria-labelledby="levels-heading">
       <header class="top-bar panel-wood">
         <button id="btn-levels-back" class="btn btn-nav" type="button">
-          &larr; Home
+          &larr; Menu
         </button>
         <div class="top-bar-center">
           <h2 id="levels-heading" class="section-title">Captain's Chart</h2>
@@ -80,6 +139,123 @@
       </main>
     </section>
 
+    <!-- ==================== SETTINGS SCREEN ==================== -->
+    <section id="screen-settings" class="screen" aria-labelledby="settings-heading">
+      <header class="top-bar panel-wood">
+        <button id="btn-settings-back" class="btn btn-nav" type="button">
+          &larr; Back
+        </button>
+        <div class="top-bar-center">
+          <h2 id="settings-heading" class="section-title">Captain's Settings</h2>
+          <p class="section-subtitle">Preferences save locally in your browser</p>
+        </div>
+        <span class="settings-saved-pill" id="settings-saved-status" role="status" aria-live="polite">Saved</span>
+      </header>
+
+      <main class="settings-main">
+        <div class="settings-card panel-parchment">
+          <div class="settings-group">
+            <h3 class="settings-group-title">Audio &amp; Ambience</h3>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="toggle-sfx" class="setting-label">Sound Effects</label>
+                <p class="setting-desc">Bead clicks &amp; brass bell cues (audio files arrive in a later phase).</p>
+              </div>
+              <button
+                id="toggle-sfx"
+                class="switch-btn"
+                type="button"
+                role="switch"
+                aria-checked="false"
+              >
+                <span class="switch-thumb" aria-hidden="true"></span>
+                <span class="switch-text">Off</span>
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="toggle-music" class="setting-label">Ocean Ambience</label>
+                <p class="setting-desc">Subtle waves and ship-creak soundtrack preference.</p>
+              </div>
+              <button
+                id="toggle-music"
+                class="switch-btn"
+                type="button"
+                role="switch"
+                aria-checked="false"
+              >
+                <span class="switch-thumb" aria-hidden="true"></span>
+                <span class="switch-text">Off</span>
+              </button>
+            </div>
+
+            <div class="setting-row setting-row-range">
+              <div class="setting-info">
+                <label for="range-volume" class="setting-label">Master Volume</label>
+                <p class="setting-desc">Adjust default volume level for future sound effects.</p>
+              </div>
+              <div class="volume-control">
+                <input
+                  id="range-volume"
+                  class="brass-slider"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="5"
+                  value="70"
+                />
+                <strong id="volume-value" class="volume-value">70%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3 class="settings-group-title">Display &amp; Motion</h3>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="toggle-motion" class="setting-label">Ocean Animations</label>
+                <p class="setting-desc">Toggle rolling waves, drifting embers, and bobbing galleon motion.</p>
+              </div>
+              <button
+                id="toggle-motion"
+                class="switch-btn is-on"
+                type="button"
+                role="switch"
+                aria-checked="true"
+              >
+                <span class="switch-thumb" aria-hidden="true"></span>
+                <span class="switch-text">On</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3 class="settings-group-title">Logbook Data</h3>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label">Reset Chart Progress</span>
+                <p class="setting-desc">Clear all verified placeholder checkmarks from this session.</p>
+              </div>
+              <button id="btn-reset-progress" class="btn btn-danger-outline" type="button">
+                Reset Progress
+              </button>
+            </div>
+            <p id="settings-feedback" class="settings-feedback" role="status" aria-live="polite" hidden></p>
+          </div>
+        </div>
+
+        <div class="settings-footer-actions">
+          <button id="btn-settings-menu" class="btn btn-secondary" type="button">
+            Return to Main Menu
+          </button>
+        </div>
+      </main>
+    </section>
+
     <!-- ==================== BASIC GAME SCREEN ==================== -->
     <section id="screen-game" class="screen" aria-labelledby="game-level-title">
       <!-- Top HUD -->
@@ -89,7 +265,7 @@
             &larr; Chart
           </button>
           <div class="level-badge-group">
-            <span id="hud-level-code" class="hud-kicker">LVL 01 • NOVICE</span>
+            <span id="hud-level-code" class="hud-kicker">LVL 01 &bull; NOVICE</span>
             <h2 id="game-level-title" class="hud-level-title">Harbor Tally</h2>
           </div>
         </div>
@@ -115,8 +291,8 @@
             class="btn btn-icon"
             type="button"
             aria-pressed="false"
-            aria-label="Toggle sound effects placeholder"
-            title="Audio toggle (SFX planned for Phase 2)"
+            aria-label="Toggle sound effects"
+            title="Toggle sound effects"
           >
             <span id="sound-icon" aria-hidden="true">&#128264;</span>
           </button>
@@ -141,7 +317,7 @@
               Slide the wooden beads to match the placeholder cargo manifest value.
             </p>
           </div>
-          <span id="game-rod-meta" class="rod-meta">3 Rods • Base-10</span>
+          <span id="game-rod-meta" class="rod-meta">3 Rods &bull; Base-10</span>
         </div>
 
         <!-- 2D Wooden Galleon Abacus Frame -->
@@ -184,7 +360,7 @@
         </div>
 
         <div class="controls-meta" id="controls-phase-note">
-          Phase 2: Win rules, scoring &amp; audio
+          Phase 2: Pirate Main Menu &amp; Settings
         </div>
       </footer>
     </section>
@@ -193,7 +369,7 @@
     <div id="modal-help" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
       <div class="modal-card panel-parchment">
         <header class="modal-header">
-          <h3 id="help-title">How to Play (Phase 1)</h3>
+          <h3 id="help-title">How to Play</h3>
           <button class="btn-close" data-close-modal="help" type="button" aria-label="Close help">&times;</button>
         </header>
         <div class="modal-body">
@@ -204,11 +380,11 @@
           <ul class="help-list">
             <li><strong>Upper Deck Bead (Crimson):</strong> Worth <strong>5</strong> times its rod value when pushed down to the brass beam.</li>
             <li><strong>Lower Cargo Beads (Gold):</strong> Worth <strong>1</strong> times the rod value each when pushed up to the brass beam.</li>
-            <li><strong>Verify Manifest:</strong> Match the target number shown in the top HUD and press <em>Verify Manifest</em> to test the completion dialog.</li>
+            <li><strong>Verify Manifest:</strong> Match the target number shown in the top HUD and press <em>Verify Manifest</em> to complete the level placeholder.</li>
             <li><strong>Keyboard Shortcuts:</strong> Press <code>R</code> to reset beads and <code>Esc</code> to open or close the menu.</li>
           </ul>
           <div class="modal-note">
-            <strong>Phase 1 Scope:</strong> All 6 levels are unlocked placeholder boards to validate layout, responsiveness, navigation, and basic bead interaction. Full puzzle mechanics, constraints, animations, and audio arrive in Phase 2 after approval.
+            <strong>Phase 2 Update:</strong> Pirate-themed Main Menu with animated hover states, <em>Play</em>, <em>Levels</em>, and a persistent <em>Settings</em> screen.
           </div>
         </div>
         <footer class="modal-footer">
@@ -219,7 +395,7 @@
 
     <!-- ==================== PAUSE / MENU MODAL ==================== -->
     <div id="modal-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
-      <div class="modal-card modal-compact panel-brass">
+      <div class="modal-card modal-compact panel-pirate">
         <header class="modal-header">
           <h3 id="pause-title">Ship's Menu</h3>
           <button class="btn-close" data-close-modal="pause" type="button" aria-label="Close menu">&times;</button>
@@ -227,9 +403,10 @@
         <div class="modal-body pause-actions">
           <button id="btn-pause-resume" class="btn btn-primary" type="button">Resume</button>
           <button id="btn-pause-restart" class="btn btn-secondary" type="button">Reset Beads</button>
-          <button id="btn-pause-help" class="btn btn-secondary" type="button">How to Play</button>
-          <button id="btn-pause-levels" class="btn btn-ghost" type="button">Captain's Chart</button>
-          <button id="btn-pause-home" class="btn btn-ghost" type="button">Title Screen</button>
+          <button id="btn-pause-settings" class="btn btn-secondary" type="button">Settings</button>
+          <button id="btn-pause-help" class="btn btn-ghost" type="button">How to Play</button>
+          <button id="btn-pause-levels" class="btn btn-ghost" type="button">Levels Chart</button>
+          <button id="btn-pause-home" class="btn btn-ghost" type="button">Main Menu</button>
         </div>
       </div>
     </div>
@@ -242,11 +419,11 @@
           <button class="btn-close" data-close-modal="complete" type="button" aria-label="Close dialog">&times;</button>
         </header>
         <div class="modal-body complete-body">
-          <p id="complete-level-label" class="complete-subtitle">Level 01 • Harbor Tally</p>
+          <p id="complete-level-label" class="complete-subtitle">Level 01 &bull; Harbor Tally</p>
           <div class="complete-stars" aria-label="Placeholder rating slots">
             <span>&#9733;</span><span>&#9734;</span><span>&#9734;</span>
           </div>
-          <p class="complete-note-small">Star rating rules finalize in Phase 2</p>
+          <p class="complete-note-small">Star rating rules finalize in a future phase</p>
 
           <dl class="complete-stats">
             <div>
@@ -262,7 +439,7 @@
         <footer class="modal-footer complete-actions">
           <button id="btn-complete-next" class="btn btn-primary" type="button">Next Level</button>
           <button id="btn-complete-replay" class="btn btn-secondary" type="button">Replay</button>
-          <button id="btn-complete-chart" class="btn btn-ghost" type="button">Chart</button>
+          <button id="btn-complete-chart" class="btn btn-ghost" type="button">Levels</button>
         </footer>
       </div>
     </div>

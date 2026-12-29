@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="shipSail" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f2dfb8" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#b58d58" stop-opacity="0.86"/>
+    </linearGradient>
+    <linearGradient id="shipHull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c1910"/>
+      <stop offset="100%" stop-color="#0d0805"/>
+    </linearGradient>
+    <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffe58f" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#ffaa3b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Bowsprit -->
+  <line x1="210" y1="186" x2="306" y2="148" stroke="#180e08" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Masts -->
+  <line x1="92" y1="68" x2="92" y2="196" stroke="#170d07" stroke-width="5"/>
+  <line x1="158" y1="26" x2="158" y2="198" stroke="#170d07" stroke-width="6"/>
+  <line x1="214" y1="60" x2="214" y2="194" stroke="#170d07" stroke-width="5"/>
+
+  <!-- Rigging lines -->
+  <g stroke="#2a1c12" stroke-width="1.3" opacity="0.72" fill="none">
+    <line x1="92" y1="74" x2="158" y2="34"/>
+    <line x1="158" y1="34" x2="214" y2="66"/>
+    <line x1="214" y1="66" x2="294" y2="152"/>
+    <line x1="92" y1="84" x2="40" y2="170"/>
+    <line x1="158" y1="54" x2="108" y2="184"/>
+    <line x1="214" y1="76" x2="246" y2="178"/>
+  </g>
+
+  <!-- Pirate flag pennant at main mast -->
+  <path d="M158 26 L120 34 L126 42 L120 50 L158 46 Z" fill="#13181e" stroke="#d9a448" stroke-width="0.9"/>
+  <circle cx="141" cy="37" r="3" fill="#f3e1b9"/>
+
+  <!-- Front jib sail -->
+  <path d="M214 68 Q264 102 296 150 Q254 148 214 152 Z" fill="url(#shipSail)" opacity="0.82"/>
+
+  <!-- Rear mizzen sails -->
+  <path d="M92 78 C66 86 58 106 62 126 C78 122 88 120 98 124 C102 104 98 88 92 78 Z" fill="url(#shipSail)"/>
+  <path d="M94 128 C60 134 52 154 56 174 C76 168 92 168 108 172 C110 154 104 138 94 128 Z" fill="url(#shipSail)"/>
+
+  <!-- Main mast grand sails -->
+  <path d="M158 50 C128 56 116 74 122 96 C144 90 164 90 186 96 C192 74 180 56 158 50 Z" fill="url(#shipSail)"/>
+  <path d="M158 98 C118 104 108 128 114 152 C142 146 168 146 198 152 C202 128 192 104 158 98 Z" fill="url(#shipSail)"/>
+  <path d="M158 154 C122 158 114 174 120 190 C144 186 170 186 194 190 C198 174 190 158 158 154 Z" fill="url(#shipSail)" opacity="0.9"/>
+
+  <!-- Fore mast sails -->
+  <path d="M214 76 C190 82 182 100 186 118 C204 114 218 114 236 118 C240 100 232 82 214 76 Z" fill="url(#shipSail)"/>
+  <path d="M214 122 C186 128 178 148 182 168 C204 162 222 162 242 168 C246 148 238 128 214 122 Z" fill="url(#shipSail)"/>
+
+  <!-- Golden anchor emblem on main sail -->
+  <g stroke="#8e5d20" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.65">
+    <circle cx="156" cy="116" r="4"/>
+    <line x1="156" y1="120" x2="156" y2="138"/>
+    <line x1="149" y1="125" x2="163" y2="125"/>
+    <path d="M145 133 Q156 144 167 133"/>
+  </g>
+
+  <!-- Hull & elevated stern castle -->
+  <path d="M34 154 L76 154 L94 178 L228 180 L256 168 L266 172 C252 212 222 226 162 226 C94 226 52 214 38 184 Z"
+        fill="url(#shipHull)" stroke="#7c5422" stroke-width="2"/>
+  <path d="M54 194 L242 194" stroke="#b9893d" stroke-width="1.6" stroke-opacity="0.6"/>
+
+  <!-- Glowing stern & cabin lanterns -->
+  <circle cx="38" cy="150" r="16" fill="url(#lanternGlow)"/>
+  <circle cx="38" cy="150" r="3.4" fill="#fff0ad"/>
+  <circle cx="62" cy="170" r="11" fill="url(#lanternGlow)"/>
+  <circle cx="62" cy="170" r="2.6" fill="#ffd978"/>
+  <circle cx="118" cy="204" r="2.8" fill="#ffd978" opacity="0.9"/>
+  <circle cx="144" cy="204" r="2.8" fill="#ffd978" opacity="0.9"/>
+  <circle cx="170" cy="204" r="2.8" fill="#ffd978" opacity="0.9"/>
+  <circle cx="196" cy="204" r="2.8" fill="#ffd978" opacity="0.9"/>
+</svg>
