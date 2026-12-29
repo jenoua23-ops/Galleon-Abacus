@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Galleon Abacus — A 2D nautical counting puzzle game foundation built with vanilla HTML, CSS, and JavaScript." />
+  <title>Galleon Abacus — Phase 1 Foundation</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Decorative animated ocean backdrop (pure CSS + local SVG) -->
+  <div class="ocean-backdrop" aria-hidden="true">
+    <div class="compass-watermark"></div>
+    <div class="wave-layer wave-back"></div>
+    <div class="wave-layer wave-mid"></div>
+    <div class="wave-layer wave-front"></div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app" class="app-shell">
+
+    <!-- ==================== TITLE / HOME SCREEN ==================== -->
+    <section id="screen-title" class="screen active" aria-labelledby="game-title">
+      <div class="title-card panel-brass">
+        <span class="phase-pill">Phase 1 • Foundation Build</span>
+
+        <img
+          src="assets/images/galleon-crest.svg"
+          alt="Galleon Abacus nautical crest"
+          class="crest-image"
+          width="168"
+          height="130"
+        />
+
+        <h1 id="game-title" class="game-title">Galleon Abacus</h1>
+        <p class="game-subtitle">2D Maritime Counting &amp; Puzzle Ledger</p>
+
+        <div class="title-actions">
+          <button id="btn-play" class="btn btn-primary btn-lg" type="button">
+            Set Sail
+          </button>
+          <button id="btn-quick-start" class="btn btn-secondary" type="button">
+            Quick Start (Level 1)
+          </button>
+          <button id="btn-title-help" class="btn btn-ghost" type="button">
+            How to Play
+          </button>
+        </div>
+
+        <footer class="title-footer">
+          <span>6 Placeholder Levels Ready</span>
+          <span aria-hidden="true">•</span>
+          <span>Vanilla HTML / CSS / JS</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL SELECT SCREEN ==================== -->
+    <section id="screen-levels" class="screen" aria-labelledby="levels-heading">
+      <header class="top-bar panel-wood">
+        <button id="btn-levels-back" class="btn btn-nav" type="button">
+          &larr; Home
+        </button>
+        <div class="top-bar-center">
+          <h2 id="levels-heading" class="section-title">Captain's Chart</h2>
+          <p id="levels-progress" class="section-subtitle">0 / 6 Placeholders Verified</p>
+        </div>
+        <button id="btn-levels-help" class="btn btn-nav" type="button" aria-label="How to play">
+          ? Guide
+        </button>
+      </header>
+
+      <main class="levels-main">
+        <p class="chart-intro">
+          Select any chart below to inspect its placeholder layout and interactive abacus board.
+        </p>
+
+        <!-- Populated dynamically by script.js -->
+        <div id="level-grid" class="level-grid" role="list" aria-label="Level placeholders"></div>
+      </main>
+    </section>
+
+    <!-- ==================== BASIC GAME SCREEN ==================== -->
+    <section id="screen-game" class="screen" aria-labelledby="game-level-title">
+      <!-- Top HUD -->
+      <header class="game-hud panel-wood">
+        <div class="hud-left">
+          <button id="btn-game-levels" class="btn btn-nav" type="button">
+            &larr; Chart
+          </button>
+          <div class="level-badge-group">
+            <span id="hud-level-code" class="hud-kicker">LVL 01 • NOVICE</span>
+            <h2 id="game-level-title" class="hud-level-title">Harbor Tally</h2>
+          </div>
+        </div>
+
+        <div class="hud-stats" role="status" aria-live="polite">
+          <div class="stat-pill stat-target">
+            <span class="stat-label">Target</span>
+            <strong id="hud-target" class="stat-value">12</strong>
+          </div>
+          <div class="stat-pill stat-current" id="stat-current-pill">
+            <span class="stat-label">Abacus</span>
+            <strong id="hud-current" class="stat-value">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Moves</span>
+            <strong id="hud-moves" class="stat-value">0</strong>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button
+            id="btn-sound-toggle"
+            class="btn btn-icon"
+            type="button"
+            aria-pressed="false"
+            aria-label="Toggle sound effects placeholder"
+            title="Audio toggle (SFX planned for Phase 2)"
+          >
+            <span id="sound-icon" aria-hidden="true">&#128264;</span>
+          </button>
+          <button
+            id="btn-pause"
+            class="btn btn-nav"
+            type="button"
+            aria-label="Open pause menu"
+          >
+            Menu
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Play Area -->
+      <main class="game-main">
+        <!-- Placeholder objective strip -->
+        <div class="objective-strip panel-parchment">
+          <div class="objective-copy">
+            <span class="placeholder-tag">Placeholder Level</span>
+            <p id="game-objective-text">
+              Slide the wooden beads to match the placeholder cargo manifest value.
+            </p>
+          </div>
+          <span id="game-rod-meta" class="rod-meta">3 Rods • Base-10</span>
+        </div>
+
+        <!-- 2D Wooden Galleon Abacus Frame -->
+        <div class="abacus-stage">
+          <div id="abacus-frame" class="abacus-frame" aria-label="Interactive Galleon Abacus board">
+            <div class="abacus-corner corner-tl" aria-hidden="true"></div>
+            <div class="abacus-corner corner-tr" aria-hidden="true"></div>
+            <div class="abacus-corner corner-bl" aria-hidden="true"></div>
+            <div class="abacus-corner corner-br" aria-hidden="true"></div>
+
+            <!-- Rods generated dynamically by script.js -->
+            <div id="abacus-rods" class="abacus-rods" role="group" aria-label="Abacus rods"></div>
+          </div>
+
+          <p class="board-hint">
+            Upper deck bead = <strong>5</strong> &times; rod value &nbsp;|&nbsp;
+            Lower cargo beads = <strong>1</strong> &times; rod value &nbsp;|&nbsp;
+            Click beads to slide toward the brass beam.
+          </p>
+
+          <!-- Live feedback banner -->
+          <div id="game-feedback" class="game-feedback" role="status" aria-live="polite" hidden></div>
+        </div>
+      </main>
+
+      <!-- Bottom Control Dock -->
+      <footer class="game-controls panel-wood">
+        <div class="controls-group">
+          <button id="btn-prev-level" class="btn btn-nav" type="button">&larr; Prev</button>
+          <button id="btn-next-level" class="btn btn-nav" type="button">Next &rarr;</button>
+        </div>
+
+        <div class="controls-group controls-center">
+          <button id="btn-reset" class="btn btn-secondary" type="button">
+            Reset Beads
+          </button>
+          <button id="btn-verify" class="btn btn-primary" type="button">
+            Verify Manifest
+          </button>
+        </div>
+
+        <div class="controls-meta" id="controls-phase-note">
+          Phase 2: Win rules, scoring &amp; audio
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== HOW TO PLAY MODAL ==================== -->
+    <div id="modal-help" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+      <div class="modal-card panel-parchment">
+        <header class="modal-header">
+          <h3 id="help-title">How to Play (Phase 1)</h3>
+          <button class="btn-close" data-close-modal="help" type="button" aria-label="Close help">&times;</button>
+        </header>
+        <div class="modal-body">
+          <p>
+            <strong>Galleon Abacus</strong> uses a classic 1-upper / 4-lower maritime counting frame.
+            Each rod represents a place value from right to left (1s, 10s, 100s, and beyond).
+          </p>
+          <ul class="help-list">
+            <li><strong>Upper Deck Bead (Crimson):</strong> Worth <strong>5</strong> times its rod value when pushed down to the brass beam.</li>
+            <li><strong>Lower Cargo Beads (Gold):</strong> Worth <strong>1</strong> times the rod value each when pushed up to the brass beam.</li>
+            <li><strong>Verify Manifest:</strong> Match the target number shown in the top HUD and press <em>Verify Manifest</em> to test the completion dialog.</li>
+            <li><strong>Keyboard Shortcuts:</strong> Press <code>R</code> to reset beads and <code>Esc</code> to open or close the menu.</li>
+          </ul>
+          <div class="modal-note">
+            <strong>Phase 1 Scope:</strong> All 6 levels are unlocked placeholder boards to validate layout, responsiveness, navigation, and basic bead interaction. Full puzzle mechanics, constraints, animations, and audio arrive in Phase 2 after approval.
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button class="btn btn-primary" data-close-modal="help" type="button">Got It</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ==================== PAUSE / MENU MODAL ==================== -->
+    <div id="modal-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+      <div class="modal-card modal-compact panel-brass">
+        <header class="modal-header">
+          <h3 id="pause-title">Ship's Menu</h3>
+          <button class="btn-close" data-close-modal="pause" type="button" aria-label="Close menu">&times;</button>
+        </header>
+        <div class="modal-body pause-actions">
+          <button id="btn-pause-resume" class="btn btn-primary" type="button">Resume</button>
+          <button id="btn-pause-restart" class="btn btn-secondary" type="button">Reset Beads</button>
+          <button id="btn-pause-help" class="btn btn-secondary" type="button">How to Play</button>
+          <button id="btn-pause-levels" class="btn btn-ghost" type="button">Captain's Chart</button>
+          <button id="btn-pause-home" class="btn btn-ghost" type="button">Title Screen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PLACEHOLDER COMPLETE MODAL ==================== -->
+    <div id="modal-complete" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="complete-title" hidden>
+      <div class="modal-card modal-compact panel-parchment">
+        <header class="modal-header">
+          <h3 id="complete-title">Manifest Verified!</h3>
+          <button class="btn-close" data-close-modal="complete" type="button" aria-label="Close dialog">&times;</button>
+        </header>
+        <div class="modal-body complete-body">
+          <p id="complete-level-label" class="complete-subtitle">Level 01 • Harbor Tally</p>
+          <div class="complete-stars" aria-label="Placeholder rating slots">
+            <span>&#9733;</span><span>&#9734;</span><span>&#9734;</span>
+          </div>
+          <p class="complete-note-small">Star rating rules finalize in Phase 2</p>
+
+          <dl class="complete-stats">
+            <div>
+              <dt>Target</dt>
+              <dd id="complete-target">12</dd>
+            </div>
+            <div>
+              <dt>Moves</dt>
+              <dd id="complete-moves">0</dd>
+            </div>
+          </dl>
+        </div>
+        <footer class="modal-footer complete-actions">
+          <button id="btn-complete-next" class="btn btn-primary" type="button">Next Level</button>
+          <button id="btn-complete-replay" class="btn btn-secondary" type="button">Replay</button>
+          <button id="btn-complete-chart" class="btn btn-ghost" type="button">Chart</button>
+        </footer>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

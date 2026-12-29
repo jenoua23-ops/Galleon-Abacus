@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140" role="img" aria-label="Galleon Abacus Crest">
+  <defs>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f3d285"/>
+      <stop offset="50%" stop-color="#c9953c"/>
+      <stop offset="100%" stop-color="#8b5e1a"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6b3f22"/>
+      <stop offset="100%" stop-color="#3b2010"/>
+    </linearGradient>
+    <linearGradient id="sail" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbf1d6"/>
+      <stop offset="100%" stop-color="#dfc798"/>
+    </linearGradient>
+  </defs>
+  <!-- Shield Frame -->
+  <path d="M90 8 L154 26 V74 C154 106 122 124 90 134 C58 124 26 106 26 74 V26 Z"
+        fill="#10253a" stroke="url(#brass)" stroke-width="4.5"/>
+  <path d="M90 15 L147 31 V73 C147 101 119 117 90 126 C61 117 33 101 33 73 V31 Z"
+        fill="none" stroke="rgba(243,210,133,0.45)" stroke-width="1.2"/>
+  <!-- Ship Mast & Sails -->
+  <line x1="90" y1="24" x2="90" y2="82" stroke="#d6b06b" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M90 29 C108 32 117 44 114 55 C104 52 96 52 90 54 Z" fill="url(#sail)" stroke="#a37c42" stroke-width="1.2"/>
+  <path d="M90 31 C73 35 66 47 68 58 C77 54 84 54 90 55 Z" fill="url(#sail)" stroke="#a37c42" stroke-width="1.2"/>
+  <path d="M90 55 C111 56 122 65 119 76 C106 72 97 72 90 74 Z" fill="url(#sail)" stroke="#a37c42" stroke-width="1.2"/>
+  <path d="M90 56 C70 57 60 66 63 76 C74 72 82 72 90 74 Z" fill="url(#sail)" stroke="#a37c42" stroke-width="1.2"/>
+  <!-- Pennant -->
+  <path d="M90 24 L106 27 L90 30 Z" fill="#c94b3b"/>
+  <!-- Hull -->
+  <path d="M48 77 L132 77 C126 92 112 97 90 97 C68 97 54 92 48 77 Z" fill="url(#wood)" stroke="url(#brass)" stroke-width="2"/>
+  <!-- Portholes -->
+  <circle cx="72" cy="85" r="2.8" fill="#f3d285"/>
+  <circle cx="90" cy="85" r="2.8" fill="#f3d285"/>
+  <circle cx="108" cy="85" r="2.8" fill="#f3d285"/>
+  <!-- Mini Abacus Motif at Base -->
+  <rect x="61" y="99" width="58" height="17" rx="3" fill="#2c170c" stroke="url(#brass)" stroke-width="1.8"/>
+  <line x1="63" y1="106" x2="117" y2="106" stroke="#c9953c" stroke-width="1.5"/>
+  <line x1="74" y1="100" x2="74" y2="115" stroke="#a68148" stroke-width="1.4"/>
+  <line x1="90" y1="100" x2="90" y2="115" stroke="#a68148" stroke-width="1.4"/>
+  <line x1="106" y1="100" x2="106" y2="115" stroke="#a68148" stroke-width="1.4"/>
+  <ellipse cx="74" cy="110.5" rx="4.5" ry="2.6" fill="#e0a94c"/>
+  <ellipse cx="90" cy="103" rx="4.5" ry="2.6" fill="#d9674e"/>
+  <ellipse cx="106" cy="110.5" rx="4.5" ry="2.6" fill="#e0a94c"/>
+</svg>
