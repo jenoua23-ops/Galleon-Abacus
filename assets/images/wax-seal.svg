@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" aria-hidden="true">
+  <defs>
+    <radialGradient id="waxGrad" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#e35f4f"/>
+      <stop offset="55%" stop-color="#a8291e"/>
+      <stop offset="100%" stop-color="#5d120c"/>
+    </radialGradient>
+  </defs>
+  <!-- Organic scalloped wax edge -->
+  <path d="M48 6 C59 4 68 12 76 17 C84 22 92 31 90 42 C89 52 94 61 88 71 C83 80 73 84 64 88 C55 92 43 93 34 88 C24 83 14 80 10 70 C5 60 8 49 7 39 C6 28 14 19 24 14 C32 10 40 7 48 6 Z"
+        fill="url(#waxGrad)" stroke="#3f0b07" stroke-width="2"/>
+  <circle cx="48" cy="48" r="31" fill="none" stroke="#f09586" stroke-opacity="0.38" stroke-width="1.8"/>
+  <circle cx="48" cy="48" r="27" fill="none" stroke="#4c0c08" stroke-opacity="0.55" stroke-width="1.5"/>
+  <!-- Embossed anchor mark -->
+  <g stroke="#f7cf9c" stroke-opacity="0.72" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="48" cy="30" r="4.5"/>
+    <line x1="48" y1="35" x2="48" y2="66"/>
+    <line x1="36" y1="44" x2="60" y2="44"/>
+    <path d="M32 54 C33 65 40 69 48 69 C56 69 63 65 64 54"/>
+    <polyline points="28,57 32,53 36,57"/>
+    <polyline points="60,57 64,53 68,57"/>
+  </g>
+</svg>

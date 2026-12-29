@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Galleon Abacus — A pirate-themed 2D maritime counting puzzle game built with vanilla HTML, CSS, and JavaScript." />
+  <title>Galleon Abacus — Pirate Main Menu</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Decorative pirate twilight ocean backdrop (pure CSS + local SVGs) -->
+  <div class="ocean-backdrop" aria-hidden="true">
+    <div class="horizon-scene"></div>
+    <div class="compass-watermark"></div>
+    <div class="embers-layer">
+      <span class="ember e1"></span>
+      <span class="ember e2"></span>
+      <span class="ember e3"></span>
+      <span class="ember e4"></span>
+      <span class="ember e5"></span>
+      <span class="ember e6"></span>
+    </div>
+    <img src="assets/images/pirate-ship.svg" alt="" class="floating-galleon" width="320" height="260" />
+    <div class="wave-layer wave-back"></div>
+    <div class="wave-layer wave-mid"></div>
+    <div class="wave-layer wave-front"></div>
+    <div class="vignette-overlay"></div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app" class="app-shell">
+    <div id="effect-layer" class="effect-layer" aria-hidden="true"></div>
+
+    <!-- ==================== PIRATE MAIN MENU SCREEN ==================== -->
+    <section id="screen-title" class="screen active" aria-labelledby="game-title">
+      <div class="menu-stage">
+        <div class="title-card panel-pirate">
+          <!-- Decorative brass corner rivets -->
+          <span class="rivet rivet-tl" aria-hidden="true"></span>
+          <span class="rivet rivet-tr" aria-hidden="true"></span>
+          <span class="rivet rivet-bl" aria-hidden="true"></span>
+          <span class="rivet rivet-br" aria-hidden="true"></span>
+
+          <span class="phase-pill">Pirate Puzzle Adventure</span>
+
+          <div class="crest-wrap">
+            <img
+              src="assets/images/galleon-crest.svg"
+              alt="Galleon Abacus nautical crest"
+              class="crest-image"
+              width="164"
+              height="128"
+            />
+          </div>
+
+          <header class="title-header">
+            <h1 id="game-title" class="game-title">Galleon Abacus</h1>
+            <div class="title-ribbon" aria-hidden="false">
+              <span class="ribbon-wing wing-left" aria-hidden="true"></span>
+              <p class="game-subtitle">Chart the Seas &bull; Master the Count</p>
+              <span class="ribbon-wing wing-right" aria-hidden="true"></span>
+            </div>
+          </header>
+
+          <!-- Primary Main Menu Navigation Buttons -->
+          <nav class="menu-actions" aria-label="Main Menu">
+            <button id="btn-play" class="btn menu-btn menu-btn-play" type="button">
+              <svg class="btn-icon-svg icon-play" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5.5v13l10.5-6.5L8 5.5z" fill="currentColor"/>
+              </svg>
+              <span class="menu-btn-label">Play</span>
+              <span class="menu-btn-arrow" aria-hidden="true">&rsaquo;</span>
+            </button>
+
+            <button id="btn-levels" class="btn menu-btn menu-btn-levels" type="button">
+              <svg class="btn-icon-svg icon-compass" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+                <polygon points="12,5.5 14.5,12 12,18.5 9.5,12" fill="currentColor"/>
+                <circle cx="12" cy="12" r="1.4" fill="#0d2336"/>
+              </svg>
+              <span class="menu-btn-label">Levels</span>
+              <span class="menu-btn-arrow" aria-hidden="true">&rsaquo;</span>
+            </button>
+
+            <button id="btn-settings" class="btn menu-btn menu-btn-settings" type="button">
+              <svg class="btn-icon-svg icon-wheel" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
+                <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <line x1="12" y1="2.5" x2="12" y2="6.5"/>
+                  <line x1="12" y1="17.5" x2="12" y2="21.5"/>
+                  <line x1="2.5" y1="12" x2="6.5" y2="12"/>
+                  <line x1="17.5" y1="12" x2="21.5" y2="12"/>
+                  <line x1="5.3" y1="5.3" x2="8.1" y2="8.1"/>
+                  <line x1="15.9" y1="15.9" x2="18.7" y2="18.7"/>
+                  <line x1="18.7" y1="5.3" x2="15.9" y2="8.1"/>
+                  <line x1="8.1" y1="15.9" x2="5.3" y2="18.7"/>
+                </g>
+              </svg>
+              <span class="menu-btn-label">Settings</span>
+              <span class="menu-btn-arrow" aria-hidden="true">&rsaquo;</span>
+            </button>
+          </nav>
+
+          <button id="btn-title-help" class="menu-help-link" type="button">
+            How to Play &amp; Abacus Guide
+          </button>
+
+          <footer class="title-footer">
+            <span id="menu-progress-badge">0 / 10 Charts Verified</span>
+            <span aria-hidden="true">&bull;</span>
+            <span>Vanilla HTML / CSS / JS</span>
+          </footer>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL SELECT SCREEN ==================== -->
+    <section id="screen-levels" class="screen" aria-labelledby="levels-heading">
+      <header class="top-bar panel-wood">
+        <button id="btn-levels-back" class="btn btn-nav" type="button">
+          &larr; Menu
+        </button>
+        <div class="top-bar-center">
+          <h2 id="levels-heading" class="section-title">Captain's Chart</h2>
+          <p id="levels-progress" class="section-subtitle">0 / 10 Charts Verified</p>
+        </div>
+        <button id="btn-levels-help" class="btn btn-nav" type="button" aria-label="How to play">
+          ? Guide
+        </button>
+      </header>
+
+      <main class="levels-main">
+        <p class="chart-intro">
+          Select a chart to solve its abacus and mirror puzzle.
+        </p>
+
+        <!-- Populated dynamically by script.js -->
+        <div id="level-grid" class="level-grid" role="list" aria-label="Playable levels"></div>
+      </main>
+    </section>
+
+    <!-- ==================== SETTINGS SCREEN ==================== -->
+    <section id="screen-settings" class="screen" aria-labelledby="settings-heading">
+      <header class="top-bar panel-wood">
+        <button id="btn-settings-back" class="btn btn-nav" type="button">
+          &larr; Back
+        </button>
+        <div class="top-bar-center">
+          <h2 id="settings-heading" class="section-title">Captain's Settings</h2>
+          <p class="section-subtitle">Preferences save locally in your browser</p>
+        </div>
+        <span class="settings-saved-pill" id="settings-saved-status" role="status" aria-live="polite">Saved</span>
+      </header>
+
+      <main class="settings-main">
+        <div class="settings-card panel-parchment">
+          <div class="settings-group">
+            <h3 class="settings-group-title">Audio &amp; Ambience</h3>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="toggle-sfx" class="setting-label">Sound Effects</label>
+                <p class="setting-desc">Button, mirror, puzzle success, and failure cues.</p>
+              </div>
+              <button
+                id="toggle-sfx"
+                class="switch-btn"
+                type="button"
+                role="switch"
+                aria-checked="false"
+              >
+                <span class="switch-thumb" aria-hidden="true"></span>
+                <span class="switch-text">Off</span>
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="toggle-music" class="setting-label">Ocean Ambience</label>
+                <p class="setting-desc">Subtle nautical melody background soundtrack.</p>
+              </div>
+              <button
+                id="toggle-music"
+                class="switch-btn"
+                type="button"
+                role="switch"
+                aria-checked="false"
+              >
+                <span class="switch-thumb" aria-hidden="true"></span>
+                <span class="switch-text">Off</span>
+              </button>
+            </div>
+
+            <div class="setting-row setting-row-range">
+              <div class="setting-info">
+                <label for="range-volume" class="setting-label">Master Volume</label>
+                <p class="setting-desc">Adjust in-game volume up to your computer/system volume.</p>
+              </div>
+              <div class="volume-control">
+                <input
+                  id="range-volume"
+                  class="brass-slider"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="5"
+                  value="70"
+                />
+                <strong id="volume-value" class="volume-value">70%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3 class="settings-group-title">Display &amp; Motion</h3>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <label for="toggle-motion" class="setting-label">Ocean Animations</label>
+                <p class="setting-desc">Toggle rolling waves, drifting embers, and bobbing galleon motion.</p>
+              </div>
+              <button
+                id="toggle-motion"
+                class="switch-btn is-on"
+                type="button"
+                role="switch"
+                aria-checked="true"
+              >
+                <span class="switch-thumb" aria-hidden="true"></span>
+                <span class="switch-text">On</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3 class="settings-group-title">Logbook Data</h3>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label">Reset Chart Progress</span>
+                <p class="setting-desc">Clear completed charts, scores, and unlocks from this browser.</p>
+              </div>
+              <button id="btn-reset-progress" class="btn btn-danger-outline" type="button">
+                Reset Progress
+              </button>
+            </div>
+            <p id="settings-feedback" class="settings-feedback" role="status" aria-live="polite" hidden></p>
+          </div>
+        </div>
+
+        <div class="settings-footer-actions">
+          <button id="btn-settings-menu" class="btn btn-secondary" type="button">
+            Return to Main Menu
+          </button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== BASIC GAME SCREEN ==================== -->
+    <section id="screen-game" class="screen" aria-labelledby="game-level-title">
+      <!-- Top HUD -->
+      <header class="game-hud panel-wood">
+        <div class="hud-left">
+          <button id="btn-game-levels" class="btn btn-nav" type="button">
+            &larr; Chart
+          </button>
+          <div class="level-badge-group">
+            <span id="hud-level-code" class="hud-kicker">LVL 01 &bull; NOVICE</span>
+            <h2 id="game-level-title" class="hud-level-title">Harbor Tally</h2>
+          </div>
+        </div>
+
+        <div class="hud-stats" role="status" aria-live="polite">
+          <div class="stat-pill stat-target">
+            <span class="stat-label">Target</span>
+            <strong id="hud-target" class="stat-value">12</strong>
+          </div>
+          <div class="stat-pill stat-current" id="stat-current-pill">
+            <span class="stat-label">Abacus</span>
+            <strong id="hud-current" class="stat-value">0</strong>
+          </div>
+          <div class="stat-pill stat-beam" id="stat-beam-pill">
+            <span class="stat-label">Beacon</span>
+            <strong id="hud-beam" class="stat-value">Unlit</strong>
+          </div>
+          <div class="stat-pill stat-time" id="stat-time-pill">
+            <span class="stat-label">Time</span>
+            <strong id="hud-time" class="stat-value">3:00</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Moves</span>
+            <strong id="hud-moves" class="stat-value">0</strong>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button
+            id="btn-sound-toggle"
+            class="btn btn-icon"
+            type="button"
+            aria-pressed="false"
+            aria-label="Toggle sound effects"
+            title="Toggle sound effects"
+          >
+            <span id="sound-icon" aria-hidden="true">&#128264;</span>
+          </button>
+          <button id="btn-timer-restart" class="btn btn-nav" type="button" title="Restart this level and timer">
+            Restart
+          </button>
+          <button
+            id="btn-pause"
+            class="btn btn-nav"
+            type="button"
+            aria-label="Open pause menu"
+          >
+            Menu
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Play Area -->
+      <main class="game-main">
+        <!-- Level objective strip -->
+        <div class="objective-strip panel-parchment">
+          <div class="objective-copy">
+            <span class="placeholder-tag">Current Chart Objective</span>
+            <p id="game-objective-text">
+              Set the abacus target and align the mirror beam.
+            </p>
+          </div>
+          <span id="game-rod-meta" class="rod-meta">3 Rods &bull; Base-10</span>
+        </div>
+
+        <!-- Live Puzzle Validation Checklist -->
+        <div id="puzzle-status-bar" class="puzzle-status-bar" role="status" aria-live="polite" aria-label="Puzzle validation status">
+          <span id="check-mirrors" class="check-pill is-pending">
+            <span class="check-dot" aria-hidden="true"></span>
+            Mirrors: 0/2
+          </span>
+          <span id="check-beam" class="check-pill is-pending">
+            <span class="check-dot" aria-hidden="true"></span>
+            Beam Path: Invalid
+          </span>
+          <span id="check-abacus" class="check-pill is-pending">
+            <span class="check-dot" aria-hidden="true"></span>
+            Abacus: 0 / 12
+          </span>
+        </div>
+
+        <!-- Interactive Rotating Mirrors Deck -->
+        <section id="mirror-panel" class="mirror-panel panel-pirate" aria-labelledby="mirror-heading">
+          <span class="rivet rivet-tl" aria-hidden="true"></span>
+          <span class="rivet rivet-tr" aria-hidden="true"></span>
+          <span class="rivet rivet-bl" aria-hidden="true"></span>
+          <span class="rivet rivet-br" aria-hidden="true"></span>
+
+          <div class="mirror-header">
+            <div class="mirror-title-group">
+              <span class="placeholder-tag">Sunbeam Optics</span>
+              <h3 id="mirror-heading" class="mirror-title">Rotating Mirror Deck</h3>
+            </div>
+            <div class="mirror-header-controls">
+              <span id="mirror-direction-readout" class="beam-readout" role="status" aria-live="polite">
+                Beam: E
+              </span>
+              <span id="mirror-telemetry-readout" class="beam-telemetry">
+                0 Bounces &bull; 0 Tiles
+              </span>
+              <span id="mirror-collision-readout" class="collision-badge">
+                Checking...
+              </span>
+              <button id="btn-hint" class="btn btn-nav btn-sm" type="button" title="Highlight next misaligned mirror or abacus step">
+                &#128161; Hint
+              </button>
+              <button id="btn-pulse-beam" class="btn btn-secondary btn-sm" type="button">
+                Pulse Beam
+              </button>
+              <button id="btn-reset-mirrors" class="btn btn-nav btn-sm" type="button">
+                Reset Mirrors
+              </button>
+            </div>
+          </div>
+
+          <div class="mirror-board-wrap">
+            <div id="mirror-board" class="mirror-board" role="group" aria-label="Rotating mirror puzzle grid">
+              <!-- Grid cells generated dynamically by script.js -->
+              <div id="mirror-grid" class="mirror-grid"></div>
+              <!-- SVG light beam, moving photon, reflection flares & collision sparks overlay -->
+              <svg id="beam-svg" class="beam-svg" aria-hidden="true" preserveAspectRatio="none">
+                <defs>
+                  <filter id="beamGlow" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="3.8" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                  <radialGradient id="photonHalo" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+                    <stop offset="40%" stop-color="#ffe88a" stop-opacity="0.92" />
+                    <stop offset="100%" stop-color="#ffaa2b" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <polyline id="beam-glow-line" class="beam-glow-line" points="" />
+                <polyline id="beam-core-line" class="beam-core-line" points="" />
+                <!-- Reflection node flares generated dynamically at each mirror bounce -->
+                <g id="beam-nodes" class="beam-nodes"></g>
+                <!-- Collision shockwave & spark rays -->
+                <circle id="beam-impact-ring" class="beam-impact-ring" cx="-20" cy="-20" r="8" />
+                <g id="beam-sparks" class="beam-sparks"></g>
+                <circle id="beam-impact" class="beam-impact" cx="-20" cy="-20" r="6" />
+                <!-- Moving photon comet traveling smoothly along the reflection path -->
+                <g id="beam-photon" class="beam-photon" transform="translate(-30,-30)">
+                  <circle class="photon-halo" cx="0" cy="0" r="14" fill="url(#photonHalo)" />
+                  <circle id="beam-photon-core" class="photon-core" cx="0" cy="0" r="4.5" />
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="mirror-legend" aria-label="Mirror deck legend">
+            <span class="legend-item"><span class="m-legend-dot dot-source"></span> Lantern</span>
+            <span class="legend-item"><span class="m-legend-dot dot-mirror"></span> Mirror (click to rotate 90&deg;)</span>
+            <span class="legend-item"><span class="m-legend-dot dot-obstacle"></span> Reef Crate</span>
+            <span class="legend-item"><span class="m-legend-dot dot-target"></span> Target Beacon</span>
+            <span id="mirror-rotations-meta" class="mirror-rotations-meta">Rotations: 0</span>
+          </div>
+        </section>
+
+        <!-- 2D Pirate Captain's Game Board Table -->
+        <div class="abacus-stage game-board-table" id="game-board-table">
+          <!-- Flanking pirate desk decorations (purely visual, hidden on narrow phones) -->
+          <img
+            src="assets/images/desk-compass.svg"
+            alt=""
+            class="desk-prop prop-compass"
+            aria-hidden="true"
+            width="92"
+            height="92"
+          />
+          <div class="desk-prop prop-seal-cluster" aria-hidden="true">
+            <img
+              src="assets/images/wax-seal.svg"
+              alt=""
+              class="prop-wax-seal"
+              width="74"
+              height="74"
+            />
+            <span class="doubloon d1"></span>
+            <span class="doubloon d2"></span>
+          </div>
+
+          <div id="abacus-frame" class="abacus-frame" aria-label="Interactive Galleon Abacus board">
+            <div class="abacus-corner corner-tl" aria-hidden="true"></div>
+            <div class="abacus-corner corner-tr" aria-hidden="true"></div>
+            <div class="abacus-corner corner-bl" aria-hidden="true"></div>
+            <div class="abacus-corner corner-br" aria-hidden="true"></div>
+
+            <!-- Engraved brass nameplate & rope rail trim -->
+            <div class="abacus-top-rail" aria-hidden="true">
+              <span class="rope-trim"></span>
+              <div class="abacus-plaque">
+                <img src="assets/images/board-crest-mini.svg" alt="" class="plaque-crest" width="40" height="17" />
+                <span class="plaque-title">Quartermaster's Abacus</span>
+              </div>
+              <span class="rope-trim"></span>
+            </div>
+
+            <!-- Rods generated dynamically by script.js -->
+            <div class="abacus-well">
+              <div id="abacus-rods" class="abacus-rods" role="group" aria-label="Abacus rods"></div>
+            </div>
+
+            <div class="abacus-bottom-rail" aria-hidden="true">
+              <span class="rope-trim"></span>
+              <span class="rail-stud"></span>
+              <span class="rail-stud"></span>
+              <span class="rail-stud"></span>
+              <span class="rope-trim"></span>
+            </div>
+          </div>
+
+          <!-- Live place-value breakdown & compact visual legend -->
+          <div class="board-readout-bar">
+            <div id="board-breakdown" class="board-breakdown" role="status" aria-live="polite">
+              Total: 0 — all beads parked
+            </div>
+            <div class="board-legend" aria-label="Bead values legend">
+              <span class="legend-item">
+                <span class="legend-swatch swatch-upper" aria-hidden="true"></span>
+                Deck Bead = <strong>5&times;</strong>
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch swatch-lower" aria-hidden="true"></span>
+                Cargo Bead = <strong>1&times;</strong>
+              </span>
+              <span class="legend-item legend-tip">Click, drag, swipe, or arrow keys</span>
+            </div>
+          </div>
+
+          <!-- Live feedback banner -->
+          <div id="game-feedback" class="game-feedback" role="status" aria-live="polite" hidden></div>
+        </div>
+      </main>
+
+      <!-- Bottom Control Dock -->
+      <footer class="game-controls panel-wood">
+        <div class="controls-group">
+          <button id="btn-prev-level" class="btn btn-nav" type="button">&larr; Prev</button>
+          <button id="btn-next-level" class="btn btn-nav" type="button">Next &rarr;</button>
+        </div>
+
+        <div class="controls-group controls-center">
+          <button id="btn-undo" class="btn btn-nav" type="button" disabled title="Undo last bead move (Z)">
+            &#8630; Undo
+          </button>
+          <button id="btn-reset" class="btn btn-secondary" type="button">
+            Reset Beads
+          </button>
+          <button id="btn-verify" class="btn btn-primary" type="button">
+            Verify Manifest
+          </button>
+        </div>
+
+        <div class="controls-meta" id="controls-phase-note">
+          Complete the chart objective to unlock the next level.
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== HOW TO PLAY MODAL ==================== -->
+    <div id="modal-help" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+      <div class="modal-card panel-parchment">
+        <header class="modal-header">
+          <h3 id="help-title">How to Play</h3>
+          <button class="btn-close" data-close-modal="help" type="button" aria-label="Close help">&times;</button>
+        </header>
+        <div class="modal-body">
+          <p>
+            <strong>Galleon Abacus</strong> uses a classic 1-upper / 4-lower maritime counting frame.
+            Each rod represents a place value from right to left (1s, 10s, 100s, and beyond).
+          </p>
+          <ul class="help-list">
+            <li><strong>Upper Deck Bead (Crimson):</strong> Worth <strong>5</strong> times its rod value when pushed down to the brass beam.</li>
+            <li><strong>Lower Cargo Beads (Gold):</strong> Worth <strong>1</strong> times the rod value each when pushed up to the brass beam.</li>
+            <li><strong>Rotating Mirrors:</strong> Click or press Enter/Space on any brass mirror to rotate it <strong>90&deg;</strong> (<code>/</code> &harr; <code>\</code>) and reflect the golden lantern beam around reef crates into the target beacon.</li>
+            <li><strong>Verify Manifest:</strong> Match the abacus target number <strong>and</strong> light the target beacon, then press <em>Verify Manifest</em>.</li>
+            <li><strong>Mouse &amp; Touch:</strong> Click/tap beads to toggle, or <strong>drag &amp; flick</strong> them smoothly along the brass rod (linked beads slide together).</li>
+            <li><strong>Keyboard Shortcuts:</strong> Focus a bead and press <code>&uarr;</code>/<code>&darr;</code> to slide, <code>Z</code> to undo, <code>R</code> to reset, and <code>Esc</code> to open or close the menu.</li>
+          </ul>
+          <div class="modal-note">
+            <strong>Puzzle Logic:</strong> Live mirror-arrangement, beam-path, and abacus validation with star ratings, <em>Hint</em> guidance, explicit success/failure feedback, and saved chart progress.
+          </div>
+        </div>
+        <footer class="modal-footer">
+          <button class="btn btn-primary" data-close-modal="help" type="button">Got It</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ==================== PAUSE / MENU MODAL ==================== -->
+    <div id="modal-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+      <div class="modal-card modal-compact panel-pirate">
+        <header class="modal-header">
+          <h3 id="pause-title">Ship's Menu</h3>
+          <button class="btn-close" data-close-modal="pause" type="button" aria-label="Close menu">&times;</button>
+        </header>
+        <div class="modal-body pause-actions">
+          <button id="btn-pause-resume" class="btn btn-primary" type="button">Resume</button>
+          <button id="btn-pause-restart" class="btn btn-secondary" type="button">Restart Level</button>
+          <button id="btn-pause-settings" class="btn btn-secondary" type="button">Settings</button>
+          <button id="btn-pause-help" class="btn btn-ghost" type="button">How to Play</button>
+          <button id="btn-pause-levels" class="btn btn-ghost" type="button">Levels Chart</button>
+          <button id="btn-pause-home" class="btn btn-ghost" type="button">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VICTORY RESULTS SCREEN ==================== -->
+    <div id="modal-complete" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="complete-title" hidden>
+      <div class="modal-card modal-compact panel-parchment">
+        <header class="modal-header">
+          <h3 id="complete-title">Victory!</h3>
+          <button class="btn-close" data-close-modal="complete" type="button" aria-label="Close dialog">&times;</button>
+        </header>
+        <div class="modal-body complete-body">
+          <p id="complete-level-label" class="complete-subtitle">Level 01 &bull; Harbor Tally</p>
+          <p id="complete-level-progress" class="complete-subtitle">Level 1 of 6</p>
+          <p id="complete-objective" class="complete-note-small">
+            Count 12 crates on the abacus and rotate the mirrors to light the beacon.
+          </p>
+          <div id="complete-stars" class="complete-stars" aria-label="Stars earned">
+            <span>&#9733;</span><span>&#9734;</span><span>&#9734;</span>
+          </div>
+          <p id="complete-message" class="complete-note-small">
+            Puzzle solved! Mirrors aligned, beam validated, and cargo count matched.
+          </p>
+
+          <dl class="complete-stats complete-stats-5">
+            <div>
+              <dt>Target</dt>
+              <dd id="complete-target">12</dd>
+            </div>
+            <div>
+              <dt>Moves</dt>
+              <dd id="complete-moves">0</dd>
+            </div>
+            <div>
+              <dt>Rotations</dt>
+              <dd id="complete-rotations">0</dd>
+            </div>
+            <div>
+              <dt>Time</dt>
+              <dd id="complete-time">0:00</dd>
+            </div>
+            <div>
+              <dt>Score</dt>
+              <dd id="complete-score">0</dd>
+            </div>
+          </dl>
+        </div>
+        <footer class="modal-footer complete-actions">
+          <button id="btn-complete-next" class="btn btn-primary" type="button">Next Level</button>
+          <button id="btn-complete-replay" class="btn btn-secondary" type="button">Replay</button>
+          <button id="btn-complete-chart" class="btn btn-ghost" type="button">Levels</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ==================== DEFEAT RESULTS SCREEN ==================== -->
+    <div id="modal-defeat" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="defeat-title" hidden>
+      <div class="modal-card modal-compact panel-pirate">
+        <header class="modal-header">
+          <h3 id="defeat-title">Level Failed</h3>
+          <button class="btn-close" data-close-modal="defeat" type="button" aria-label="Close defeat screen">&times;</button>
+        </header>
+        <div class="modal-body complete-body">
+          <p id="defeat-level-label" class="complete-subtitle">Level 01 • Harbor Tally</p>
+          <p id="defeat-reason" class="complete-note-small">Time expired.</p>
+          <div id="defeat-stars" class="complete-stars" aria-label="Stars earned">☆☆☆</div>
+          <dl class="complete-stats complete-stats-4">
+            <div><dt>Target</dt><dd id="defeat-target">12</dd></div>
+            <div><dt>Moves</dt><dd id="defeat-moves">0</dd></div>
+            <div><dt>Rotations</dt><dd id="defeat-rotations">0</dd></div>
+            <div><dt>Score</dt><dd id="defeat-score">0</dd></div>
+          </dl>
+        </div>
+        <footer class="modal-footer complete-actions">
+          <button id="btn-defeat-replay" class="btn btn-primary" type="button">Replay Level</button>
+          <button id="btn-defeat-chart" class="btn btn-ghost" type="button">Levels</button>
+        </footer>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

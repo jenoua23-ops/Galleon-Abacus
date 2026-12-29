@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-hidden="true">
+  <defs>
+    <radialGradient id="compassCase" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#fff0be"/>
+      <stop offset="48%" stop-color="#c99438"/>
+      <stop offset="100%" stop-color="#6e4611"/>
+    </radialGradient>
+    <radialGradient id="compassFace" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#fbf1d6"/>
+      <stop offset="78%" stop-color="#e3cb96"/>
+      <stop offset="100%" stop-color="#bda064"/>
+    </radialGradient>
+  </defs>
+  <!-- Top pocket ring -->
+  <circle cx="60" cy="12" r="7" fill="none" stroke="url(#compassCase)" stroke-width="3.5"/>
+  <!-- Outer brass casing -->
+  <circle cx="60" cy="64" r="46" fill="url(#compassCase)" stroke="#3d2408" stroke-width="2.5"/>
+  <circle cx="60" cy="64" r="39" fill="url(#compassFace)" stroke="#7a5116" stroke-width="1.5"/>
+  <!-- Degree ticks -->
+  <g stroke="#5e3c14" stroke-width="1.4" opacity="0.7">
+    <line x1="60" y1="27" x2="60" y2="33"/>
+    <line x1="60" y1="95" x2="60" y2="101"/>
+    <line x1="23" y1="64" x2="29" y2="64"/>
+    <line x1="91" y1="64" x2="97" y2="64"/>
+    <line x1="34" y1="38" x2="38" y2="42"/>
+    <line x1="82" y1="86" x2="86" y2="90"/>
+    <line x1="86" y1="38" x2="82" y2="42"/>
+    <line x1="38" y1="86" x2="34" y2="90"/>
+  </g>
+  <!-- Inner star rose -->
+  <g fill="#2b455e" opacity="0.22">
+    <polygon points="60,36 66,64 60,92 54,64"/>
+    <polygon points="32,64 60,58 88,64 60,70"/>
+  </g>
+  <!-- Needle -->
+  <polygon points="60,33 65,64 55,64" fill="#b83226" stroke="#5b140d" stroke-width="0.9"/>
+  <polygon points="60,95 65,64 55,64" fill="#18324a" stroke="#0b1a28" stroke-width="0.9"/>
+  <circle cx="60" cy="64" r="4.5" fill="url(#compassCase)" stroke="#3d2408" stroke-width="1"/>
+  <!-- Cardinal labels -->
+  <g fill="#3a230e" font-family="Georgia, serif" font-size="8.5" font-weight="bold" text-anchor="middle">
+    <text x="60" y="42">N</text>
+    <text x="60" y="91">S</text>
+  </g>
+</svg>
