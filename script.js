@@ -211,6 +211,7 @@ const state = {
   savedBadgeTimer: null,
   resetArmed: false,
   resetArmTimer: null,
+  effectCleanupTimer: null,
   timerDurationMs: 0,
   timerRemainingMs: 0,
   timerDeadline: 0,
@@ -280,6 +281,7 @@ function cacheDom() {
   dom.btnHint = document.getElementById("btn-hint");
   dom.soundIcon = document.getElementById("sound-icon");
   dom.btnPause = document.getElementById("btn-pause");
+  dom.effectLayer = document.getElementById("effect-layer");
 
   dom.gameObjectiveText = document.getElementById("game-objective-text");
   dom.gameRodMeta = document.getElementById("game-rod-meta");
@@ -856,10 +858,15 @@ function showScreen(name) {
   });
   state.currentScreen = name;
 
+  if (name === "game" && dom.screens.game) {
+    dom.screens.game.classList.remove("is-level-transition");
+    void dom.screens.game.offsetWidth;
+    dom.screens.game.classList.add("is-level-transition");
+  }
+
   if (name === "game") {
     resumeTimer();
   } else {
-    playPuzzleFailure();
     pauseTimer();
   }
 
@@ -1245,6 +1252,15 @@ function rotateMirrorAt(r, c) {
   state.mirrorRotations += 1;
   clearHintHighlights();
   playMirrorRotation();
+  const cell = dom.mirrorGrid.querySelector(
+    `.mirror-cell[data-row="${r}"][data-col="${c}"]`
+  );
+  if (cell) {
+    cell.classList.remove("is-rotating");
+    void cell.offsetWidth;
+    cell.classList.add("is-rotating");
+    window.setTimeout(() => cell.classList.remove("is-rotating"), 280);
+  }
 
   updateMirrorTraceAndDom();
   updateHud();
@@ -1710,6 +1726,49 @@ function restartLevel() {
   updateMirrorTraceAndDom();
   updateHud();
   showFeedback("Level restarted. Timer reset.");
+}
+
+function createEffectParticles(kind, count = 18) {
+  if (!dom.effectLayer || !state.settings.animationsEnabled) return;
+  const cappedCount = Math.min(28, Math.max(8, count));
+  const fragment = document.createDocumentFragment();
+  const colors =
+    kind === "success"
+      ? ["#ffe887", "#79e6a5", "#ffffff", "#4ecb83"]
+      : ["#f06a60", "#d9aa52", "#ffffff", "#7b2c24"];
+  for (let i = 0; i < cappedCount; i++) {
+    const particle = document.createElement("span");
+    particle.className = `effect-particle is-${kind}`;
+    particle.style.setProperty("--particle-x", `${-90 + Math.random() * 180}px`);
+    particle.style.setProperty("--particle-y", `${-120 - Math.random() * 170}px`);
+    particle.style.setProperty("--particle-delay", `${Math.random() * 0.16}s`);
+    particle.style.setProperty("--particle-color", colors[i % colors.length]);
+    particle.style.left = `${35 + Math.random() * 30}%`;
+    particle.style.top = `${45 + Math.random() * 15}%`;
+    fragment.appendChild(particle);
+  }
+  dom.effectLayer.appendChild(fragment);
+  if (state.effectCleanupTimer) clearTimeout(state.effectCleanupTimer);
+  state.effectCleanupTimer = window.setTimeout(() => {
+    dom.effectLayer.innerHTML = "";
+    state.effectCleanupTimer = null;
+  }, 1800);
+}
+
+function playVictoryEffect() {
+  createEffectParticles("success", 24);
+  if (dom.modals.complete) {
+    dom.modals.complete.classList.add("is-victory");
+    window.setTimeout(() => dom.modals.complete.classList.remove("is-victory"), 900);
+  }
+}
+
+function playFailureEffect() {
+  createEffectParticles("failure", 14);
+  if (dom.gameFeedback) {
+    dom.gameFeedback.classList.add("is-failure-effect");
+    window.setTimeout(() => dom.gameFeedback.classList.remove("is-failure-effect"), 420);
+  }
 }
 
 function cloneRods(rods) {
@@ -2315,7 +2374,6 @@ function checkLiveMatchHint() {
   const beamOk = Boolean(state.lastTrace && state.lastTrace.lit);
 
   if (abacusOk && beamOk) {
-    playPuzzleSuccess();
     showFeedback(
       `Abacus (${formatNumber(level.target)}) & Beacon aligned! Press "Verify Manifest" to complete.`,
       true
@@ -2333,12 +2391,15 @@ function verifyManifest() {
 
   if (state.timerTimedOut) {
     playPuzzleFailure();
+    playFailureEffect();
     showFeedback("Time expired. Restart the level to try again.");
     return;
   }
 
   if (abacusOk && beamOk) {
     stopTimerForCompletion();
+    playPuzzleSuccess();
+    playVictoryEffect();
     const scoring = calculateLevelScore(level, state.moves, state.mirrorRotations);
     const previous = state.levelScores[level.id];
     if (!previous || scoring.score > previous.score) {
@@ -2379,17 +2440,21 @@ function verifyManifest() {
     openModal("complete");
   } else if (abacusOk && !beamOk) {
     playPuzzleFailure();
+    playFailureEffect();
     showFeedback(
       `Abacus matches ${formatNumber(level.target)}! Rotate the brass mirrors until the target beacon lights up.`
     );
   } else if (!abacusOk && beamOk) {
     playPuzzleFailure();
+    playFailureEffect();
     const diff = level.target - total;
     const direction = diff > 0 ? "add" : "remove";
     showFeedback(
       `Beacon is lit! On the abacus, ${direction} ${formatNumber(Math.abs(diff))} to reach ${formatNumber(level.target)}.`
     );
   } else {
+    playPuzzleFailure();
+    playFailureEffect();
     const diff = level.target - total;
     const direction = diff > 0 ? "add" : "remove";
     showFeedback(
