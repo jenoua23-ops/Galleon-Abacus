@@ -255,6 +255,9 @@ function cacheDom() {
 
   dom.gameObjectiveText = document.getElementById("game-objective-text");
   dom.gameRodMeta = document.getElementById("game-rod-meta");
+  dom.checkMirrors = document.getElementById("check-mirrors");
+  dom.checkBeam = document.getElementById("check-beam");
+  dom.checkAbacus = document.getElementById("check-abacus");
 
   // Phase 5: Rotating mirrors deck
   dom.mirrorBoard = document.getElementById("mirror-board");
@@ -1359,6 +1362,44 @@ function updateHud(animateBump = false) {
     }
     dom.hudCurrent.classList.add("is-bump");
   }
+
+  updatePuzzleStatus();
+}
+
+function setPuzzleCheck(element, stateName, text) {
+  if (!element) return;
+  element.classList.toggle("is-pending", stateName === "pending");
+  element.classList.toggle("is-success", stateName === "success");
+  element.classList.toggle("is-failure", stateName === "failure");
+  element.lastChild.textContent = text;
+}
+
+function updatePuzzleStatus() {
+  const level = getCurrentLevel();
+  const total = calculateTotal();
+  const beamLit = Boolean(state.lastTrace && state.lastTrace.lit);
+  const mirrorTotal = level.optics.mirrors.length;
+  const correctMirrors = state.mirrors.filter((mirror) => {
+    const config = level.optics.mirrors.find((item) => item.r === mirror.r && item.c === mirror.c);
+    return Boolean(config && mirror.type === config.solution);
+  }).length;
+  const abacusOk = total === level.target;
+
+  setPuzzleCheck(
+    dom.checkMirrors,
+    correctMirrors === mirrorTotal ? "success" : "pending",
+    `Mirrors: ${correctMirrors}/${mirrorTotal}`
+  );
+  setPuzzleCheck(
+    dom.checkBeam,
+    beamLit ? "success" : "failure",
+    beamLit ? "Beam Path: Valid" : "Beam Path: Invalid"
+  );
+  setPuzzleCheck(
+    dom.checkAbacus,
+    abacusOk ? "success" : "pending",
+    `Abacus: ${formatNumber(total)} / ${formatNumber(level.target)}`
+  );
 }
 
 function buildBreakdownText(total) {

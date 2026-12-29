@@ -2324,6 +2324,59 @@ input:focus-visible {
   box-shadow: var(--shadow-md);
 }
 
+.puzzle-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+
+.check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 5px 11px;
+  border: 1px solid rgba(116, 89, 53, 0.38);
+  border-radius: 999px;
+  background: rgba(31, 25, 18, 0.82);
+  color: #dbcaa9;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.check-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #d2a95a;
+  box-shadow: 0 0 0 2px rgba(210, 169, 90, 0.18);
+}
+
+.check-pill.is-success {
+  border-color: rgba(76, 194, 112, 0.72);
+  color: #a9f0bd;
+  background: rgba(17, 65, 35, 0.88);
+}
+
+.check-pill.is-success .check-dot {
+  background: #69dc88;
+  box-shadow: 0 0 8px rgba(105, 220, 136, 0.75);
+}
+
+.check-pill.is-failure {
+  border-color: rgba(224, 91, 78, 0.68);
+  color: #ffc1ba;
+  background: rgba(91, 29, 24, 0.88);
+}
+
+.check-pill.is-failure .check-dot {
+  background: #ed7569;
+  box-shadow: 0 0 8px rgba(237, 117, 105, 0.68);
+}
+
 .game-feedback.is-success {
   border-color: var(--success-border);
   background: var(--success-bg);

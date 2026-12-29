@@ -316,12 +316,28 @@
         <!-- Placeholder objective strip -->
         <div class="objective-strip panel-parchment">
           <div class="objective-copy">
-            <span class="placeholder-tag">Placeholder Level</span>
+            <span class="placeholder-tag">Phase 7 &bull; Puzzle Logic</span>
             <p id="game-objective-text">
               Slide the wooden beads to match the placeholder cargo manifest value.
             </p>
           </div>
           <span id="game-rod-meta" class="rod-meta">3 Rods &bull; Base-10</span>
+        </div>
+
+        <!-- Phase 7: Live Puzzle Validation Checklist -->
+        <div id="puzzle-status-bar" class="puzzle-status-bar" role="status" aria-live="polite" aria-label="Puzzle validation status">
+          <span id="check-mirrors" class="check-pill is-pending">
+            <span class="check-dot" aria-hidden="true"></span>
+            Mirrors: 0/2
+          </span>
+          <span id="check-beam" class="check-pill is-pending">
+            <span class="check-dot" aria-hidden="true"></span>
+            Beam Path: Invalid
+          </span>
+          <span id="check-abacus" class="check-pill is-pending">
+            <span class="check-dot" aria-hidden="true"></span>
+            Abacus: 0 / 12
+          </span>
         </div>
 
         <!-- Phase 5: Interactive Rotating Mirrors Deck -->
@@ -346,6 +362,9 @@
               <span id="mirror-collision-readout" class="collision-badge">
                 Checking...
               </span>
+              <button id="btn-hint" class="btn btn-nav btn-sm" type="button" title="Highlight next misaligned mirror or abacus step">
+                &#128161; Hint
+              </button>
               <button id="btn-pulse-beam" class="btn btn-secondary btn-sm" type="button">
                 Pulse Beam
               </button>
@@ -523,7 +542,7 @@
             <li><strong>Keyboard Shortcuts:</strong> Focus a bead and press <code>&uarr;</code>/<code>&darr;</code> to slide, <code>Z</code> to undo, <code>R</code> to reset, and <code>Esc</code> to open or close the menu.</li>
           </ul>
           <div class="modal-note">
-            <strong>Phase 6 Light Beam:</strong> Continuous traveling photon pulse, accurate orthogonal reflection paths, mirror bounce flares, obstacle/wall spark bursts, loop vortex, and on-demand <em>Pulse Beam</em> burst.
+            <strong>Phase 7 Puzzle Logic:</strong> Live mirror-arrangement, beam-path, and abacus validation with star ratings, <em>Hint</em> guidance, explicit success/failure feedback, and saved chart progress.
           </div>
         </div>
         <footer class="modal-footer">
@@ -559,10 +578,12 @@
         </header>
         <div class="modal-body complete-body">
           <p id="complete-level-label" class="complete-subtitle">Level 01 &bull; Harbor Tally</p>
-          <div class="complete-stars" aria-label="Placeholder rating slots">
+          <div id="complete-stars" class="complete-stars" aria-label="Stars earned">
             <span>&#9733;</span><span>&#9734;</span><span>&#9734;</span>
           </div>
-          <p class="complete-note-small">Star rating rules finalize in a future phase</p>
+          <p id="complete-message" class="complete-note-small">
+            Puzzle solved! Mirrors aligned, beam validated, and cargo count matched.
+          </p>
 
           <dl class="complete-stats complete-stats-3">
             <div>
