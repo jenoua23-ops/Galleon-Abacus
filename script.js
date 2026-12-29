@@ -7,6 +7,13 @@
 
 const STORAGE_KEY = "galleon_abacus_settings_v1";
 const PROGRESS_STORAGE_KEY = "galleon_abacus_progress_v1";
+const AUDIO_CONTEXT_STATE = {
+  context: null,
+  masterGain: null,
+  musicGain: null,
+  musicTimer: null,
+  musicStep: 0
+};
 
 const DIR_VECTORS = {
   N: { dr: -1, dc: 0, arrow: "↑" },
@@ -351,6 +358,136 @@ function formatTime(ms, includeTenths = false) {
   return `${minutes}:${String(seconds).padStart(2, "0")}${includeTenths ? `.${tenths}` : ""}`;
 }
 
+function getAudioContext() {
+  if (typeof window.AudioContext === "function") {
+    if (!AUDIO_CONTEXT_STATE.context) {
+      AUDIO_CONTEXT_STATE.context = new window.AudioContext();
+      AUDIO_CONTEXT_STATE.masterGain = AUDIO_CONTEXT_STATE.context.createGain();
+      AUDIO_CONTEXT_STATE.musicGain = AUDIO_CONTEXT_STATE.context.createGain();
+      AUDIO_CONTEXT_STATE.masterGain.gain.value =
+        state.settings.volume / 100;
+      AUDIO_CONTEXT_STATE.musicGain.gain.value = 0.24;
+      AUDIO_CONTEXT_STATE.musicGain.connect(AUDIO_CONTEXT_STATE.masterGain);
+      AUDIO_CONTEXT_STATE.masterGain.connect(
+        AUDIO_CONTEXT_STATE.context.destination
+      );
+    }
+    if (AUDIO_CONTEXT_STATE.context.state === "suspended") {
+      AUDIO_CONTEXT_STATE.context.resume();
+    }
+    return AUDIO_CONTEXT_STATE.context;
+  }
+  return null;
+}
+
+function applyMasterVolume() {
+  if (!AUDIO_CONTEXT_STATE.masterGain || !AUDIO_CONTEXT_STATE.context) return;
+  const gain = Math.max(0, Math.min(1, state.settings.volume / 100));
+  AUDIO_CONTEXT_STATE.masterGain.gain.setTargetAtTime(
+    gain,
+    AUDIO_CONTEXT_STATE.context.currentTime,
+    0.02
+  );
+}
+
+function playTone({
+  frequency,
+  duration = 0.12,
+  type = "sine",
+  volume = 0.12,
+  delay = 0,
+  destination = null
+}) {
+  const context = getAudioContext();
+  if (!context || !AUDIO_CONTEXT_STATE.masterGain) return;
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  const start = context.currentTime + delay;
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, start);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  oscillator.connect(gain);
+  gain.connect(destination || AUDIO_CONTEXT_STATE.masterGain);
+  oscillator.start(start);
+  oscillator.stop(start + duration + 0.02);
+}
+
+function playButtonClick() {
+  if (!state.settings.soundEnabled) return;
+  playTone({ frequency: 520, duration: 0.055, type: "square", volume: 0.035 });
+}
+
+function playMirrorRotation() {
+  if (!state.settings.soundEnabled) return;
+  playTone({ frequency: 330, duration: 0.08, type: "triangle", volume: 0.055 });
+  playTone({
+    frequency: 660,
+    duration: 0.09,
+    type: "sine",
+    volume: 0.045,
+    delay: 0.045
+  });
+}
+
+function playPuzzleSuccess() {
+  if (!state.settings.soundEnabled) return;
+  [523, 659, 784, 1047].forEach((frequency, index) => {
+    playTone({
+      frequency,
+      duration: 0.18,
+      type: "sine",
+      volume: 0.09,
+      delay: index * 0.11
+    });
+  });
+}
+
+function playPuzzleFailure() {
+  if (!state.settings.soundEnabled) return;
+  playTone({ frequency: 220, duration: 0.18, type: "sawtooth", volume: 0.06 });
+  playTone({
+    frequency: 164,
+    duration: 0.24,
+    type: "sawtooth",
+    volume: 0.055,
+    delay: 0.14
+  });
+}
+
+function stopBackgroundMusic() {
+  if (AUDIO_CONTEXT_STATE.musicTimer !== null && typeof window.clearInterval === "function") {
+    window.clearInterval(AUDIO_CONTEXT_STATE.musicTimer);
+  }
+  AUDIO_CONTEXT_STATE.musicTimer = null;
+}
+
+function playMusicStep() {
+  if (!state.settings.musicEnabled || !AUDIO_CONTEXT_STATE.musicGain) return;
+  const notes = [261.63, 329.63, 392, 329.63, 293.66, 349.23, 440, 349.23];
+  const frequency = notes[AUDIO_CONTEXT_STATE.musicStep % notes.length];
+  playTone({
+    frequency,
+    duration: 0.34,
+    type: "triangle",
+    volume: 0.05,
+    destination: AUDIO_CONTEXT_STATE.musicGain
+  });
+  AUDIO_CONTEXT_STATE.musicStep += 1;
+}
+
+function startBackgroundMusic() {
+  stopBackgroundMusic();
+  if (!state.settings.musicEnabled) return;
+  getAudioContext();
+  if (!AUDIO_CONTEXT_STATE.musicGain) return;
+  playMusicStep();
+  if (typeof window.setInterval === "function") {
+    AUDIO_CONTEXT_STATE.musicTimer = window.setInterval(playMusicStep, 430);
+  }
+}
+
 function getPlaceLabel(power) {
   if (power === 0) return "1s";
   if (power === 1) return "10s";
@@ -624,6 +761,12 @@ function applySettingsToDom() {
   // Sync game HUD sound toggle button
   dom.btnSoundToggle.setAttribute("aria-pressed", String(state.settings.soundEnabled));
   dom.soundIcon.innerHTML = state.settings.soundEnabled ? "&#128266;" : "&#128264;";
+  applyMasterVolume();
+  if (state.settings.musicEnabled) {
+    startBackgroundMusic();
+  } else {
+    stopBackgroundMusic();
+  }
 
   // Apply motion preference class on body
   if (document.body && document.body.classList) {
@@ -716,6 +859,7 @@ function showScreen(name) {
   if (name === "game") {
     resumeTimer();
   } else {
+    playPuzzleFailure();
     pauseTimer();
   }
 
@@ -1100,6 +1244,7 @@ function rotateMirrorAt(r, c) {
   mirror.type = mirror.type === "/" ? "\\" : "/";
   state.mirrorRotations += 1;
   clearHintHighlights();
+  playMirrorRotation();
 
   updateMirrorTraceAndDom();
   updateHud();
@@ -2170,6 +2315,7 @@ function checkLiveMatchHint() {
   const beamOk = Boolean(state.lastTrace && state.lastTrace.lit);
 
   if (abacusOk && beamOk) {
+    playPuzzleSuccess();
     showFeedback(
       `Abacus (${formatNumber(level.target)}) & Beacon aligned! Press "Verify Manifest" to complete.`,
       true
@@ -2186,6 +2332,7 @@ function verifyManifest() {
   const beamOk = Boolean(state.lastTrace && state.lastTrace.lit);
 
   if (state.timerTimedOut) {
+    playPuzzleFailure();
     showFeedback("Time expired. Restart the level to try again.");
     return;
   }
@@ -2231,10 +2378,12 @@ function verifyManifest() {
       state.currentLevelIndex < LEVELS.length - 1 ? "Next Level" : "Back to Chart";
     openModal("complete");
   } else if (abacusOk && !beamOk) {
+    playPuzzleFailure();
     showFeedback(
       `Abacus matches ${formatNumber(level.target)}! Rotate the brass mirrors until the target beacon lights up.`
     );
   } else if (!abacusOk && beamOk) {
+    playPuzzleFailure();
     const diff = level.target - total;
     const direction = diff > 0 ? "add" : "remove";
     showFeedback(
@@ -2256,7 +2405,7 @@ function toggleSoundEffects() {
   if (state.currentScreen === "game") {
     showFeedback(
       state.settings.soundEnabled
-        ? "Sound effects enabled (audio files planned for a later phase)."
+        ? "Sound effects enabled."
         : "Sound effects muted."
     );
   }
@@ -2292,6 +2441,11 @@ function handleResetProgressClick() {
    EVENT BINDING
    ========================================================= */
 function bindEvents() {
+  document.addEventListener("click", (event) => {
+    if (event.target.closest && event.target.closest("button")) {
+      playButtonClick();
+    }
+  }, true);
   // Pirate Main Menu
   dom.btnPlay.addEventListener("click", () => startLevel(getNextPlayableLevelIndex()));
   dom.btnLevels.addEventListener("click", () => showScreen("levels"));
@@ -2319,12 +2473,18 @@ function bindEvents() {
     state.settings.musicEnabled = !state.settings.musicEnabled;
     applySettingsToDom();
     saveSettings();
+    if (state.settings.musicEnabled) {
+      startBackgroundMusic();
+    } else {
+      stopBackgroundMusic();
+    }
   });
 
   dom.rangeVolume.addEventListener("input", () => {
     state.settings.volume = Number(dom.rangeVolume.value);
     dom.volumeValue.textContent = `${state.settings.volume}%`;
     saveSettings();
+    applyMasterVolume();
   });
 
   dom.toggleMotion.addEventListener("click", () => {
