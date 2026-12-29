@@ -41,7 +41,7 @@ const LEVELS = [
     difficulty: "Novice",
     rodCount: 3,
     target: 12,
-    timerSeconds: 180,
+    timerSeconds: 300,
     objective: "Count 12 crates on the abacus and rotate the mirrors to light the beacon.",
     placeholderNote: "Rotate mirrors 90° to guide the sunbeam.",
     optics: {
@@ -63,7 +63,7 @@ const LEVELS = [
     difficulty: "Sailor",
     rodCount: 4,
     target: 47,
-    timerSeconds: 210,
+    timerSeconds: 285,
     objective: "Count 47 supply barrels and bounce the lantern beam past the reef crates.",
     placeholderNote: "Watch for crate and wall collisions.",
     optics: {
@@ -85,7 +85,7 @@ const LEVELS = [
     difficulty: "Navigator",
     rodCount: 4,
     target: 168,
-    timerSeconds: 240,
+    timerSeconds: 270,
     objective: "Log 168 spice chests and align all 3 brass mirrors to the lower beacon.",
     placeholderNote: "3-mirror S-bend reflection.",
     optics: {
@@ -108,7 +108,7 @@ const LEVELS = [
     difficulty: "First Mate",
     rodCount: 5,
     target: 1205,
-    timerSeconds: 270,
+    timerSeconds: 255,
     objective: "Log 1,205 knots and route the north lantern beam through 4 rotating mirrors.",
     placeholderNote: "4-mirror zigzag navigation.",
     optics: {
@@ -132,7 +132,7 @@ const LEVELS = [
     difficulty: "Quartermaster",
     rodCount: 5,
     target: 4639,
-    timerSeconds: 300,
+    timerSeconds: 240,
     objective: "Dial 4,639 doubloons and weave the sunbeam around 3 guarded crates.",
     placeholderNote: "6×4 mirror chamber with tight turns.",
     optics: {
@@ -156,7 +156,7 @@ const LEVELS = [
     difficulty: "Captain",
     rodCount: 6,
     target: 25840,
-    timerSeconds: 330,
+    timerSeconds: 225,
     objective: "Total 25,840 fleet supplies and align all 5 mirrors across the grand deck.",
     placeholderNote: "Finale 5-mirror reflection course.",
     optics: {
@@ -181,7 +181,7 @@ const LEVELS = [
     difficulty: "Captain",
     rodCount: 6,
     target: 38124,
-    timerSeconds: 360,
+    timerSeconds: 210,
     objective: "Count 38,124 stormglass crates and route the beam through 6 turns.",
     placeholderNote: "6-mirror stormglass zigzag.",
     optics: {
@@ -207,7 +207,7 @@ const LEVELS = [
     difficulty: "Captain",
     rodCount: 6,
     target: 72563,
-    timerSeconds: 390,
+    timerSeconds: 195,
     objective: "Log 72,563 tidewake barrels and weave the beam through 4 mirrors.",
     placeholderNote: "Long south-to-north return.",
     optics: {
@@ -231,7 +231,7 @@ const LEVELS = [
     difficulty: "Admiral",
     rodCount: 6,
     target: 142907,
-    timerSeconds: 420,
+    timerSeconds: 180,
     objective: "Total 142,907 atlas coins and solve the 5-mirror return course.",
     placeholderNote: "North launch with a double return.",
     optics: {
@@ -256,7 +256,7 @@ const LEVELS = [
     difficulty: "Admiral",
     rodCount: 6,
     target: 506321,
-    timerSeconds: 450,
+    timerSeconds: 165,
     objective: "Balance 506,321 final fleet supplies across the 6-mirror grand course.",
     placeholderNote: "Finale 6-mirror grand course.",
     optics: {
