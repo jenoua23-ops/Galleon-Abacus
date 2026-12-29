@@ -49,8 +49,8 @@
   --font-ui: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
 
   /* Abacus Sizing (scaled cleanly across viewports) */
-  --rod-width: 82px;
-  --bead-w: 62px;
+  --rod-width: 86px;
+  --bead-w: 64px;
   --bead-h: 32px;
   --upper-deck-h: 88px;
   --lower-deck-h: 204px;
@@ -1242,61 +1242,222 @@ input:focus-visible {
 }
 
 /* =========================================================
-   INTERACTIVE 2D WOODEN GALLEON ABACUS
+   INTERACTIVE 2D PIRATE GAME BOARD & WOODEN ABACUS
    ========================================================= */
 .abacus-stage {
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
+
+.game-board-table {
+  position: relative;
+  padding: 20px 24px 16px;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(246, 200, 96, 0.14) 0%, transparent 62%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(246, 213, 132, 0.045) 0px,
+      rgba(246, 213, 132, 0.045) 1px,
+      transparent 1px,
+      transparent 56px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(246, 213, 132, 0.04) 0px,
+      rgba(246, 213, 132, 0.04) 1px,
+      transparent 1px,
+      transparent 56px
+    ),
+    linear-gradient(165deg, rgba(24, 42, 58, 0.88) 0%, rgba(16, 26, 36, 0.92) 52%, rgba(36, 20, 10, 0.92) 100%);
+  border: 2px solid rgba(200, 145, 53, 0.55);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 236, 178, 0.16),
+    inset 0 12px 32px rgba(0, 0, 0, 0.45),
+    var(--shadow-lg);
+  overflow: hidden;
+}
+
+/* Flanking pirate desk props */
+.desk-prop {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.9;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+}
+
+.prop-compass {
+  left: 16px;
+  bottom: 64px;
+  width: 84px;
+  height: 84px;
+  transform: rotate(-14deg);
+}
+
+.prop-seal-cluster {
+  right: 18px;
+  top: 24px;
+  width: 82px;
+  height: 92px;
+}
+
+.prop-wax-seal {
+  width: 68px;
+  height: 68px;
+  display: block;
+  margin-left: auto;
+  transform: rotate(9deg);
+}
+
+.doubloon {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, var(--brass-shine), var(--brass-light) 35%, var(--brass-mid) 72%, var(--brass-dark));
+  border: 1.5px solid #4a2d08;
+  box-shadow: inset 0 0 0 2px rgba(255, 244, 198, 0.42), 0 4px 8px rgba(0, 0, 0, 0.5);
+}
+.doubloon::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px dashed rgba(90, 52, 12, 0.65);
+}
+.doubloon.d1 { right: 44px; bottom: 8px; }
+.doubloon.d2 { right: 20px; bottom: 0; transform: scale(0.92); }
 
 .abacus-frame {
   position: relative;
+  z-index: 1;
   max-width: 100%;
-  padding: 16px 18px 14px;
+  padding: 12px 16px 12px;
   border-radius: var(--radius-md);
   background:
     repeating-linear-gradient(
       0deg,
-      rgba(255, 220, 170, 0.03) 0px,
-      rgba(255, 220, 170, 0.03) 2px,
+      rgba(255, 220, 170, 0.035) 0px,
+      rgba(255, 220, 170, 0.035) 2px,
       transparent 2px,
-      transparent 9px
+      transparent 8px
     ),
     linear-gradient(160deg, var(--wood-warm) 0%, var(--wood-dark) 48%, var(--wood-darkest) 100%);
   border: 6px solid var(--wood-dark);
   outline: 2.5px solid var(--brass-mid);
   box-shadow:
-    inset 0 2px 0 rgba(246, 213, 132, 0.28),
-    inset 0 -4px 12px rgba(0, 0, 0, 0.55),
+    inset 0 2px 0 rgba(246, 213, 132, 0.34),
+    inset 0 -4px 14px rgba(0, 0, 0, 0.6),
     var(--shadow-lg);
 }
 
 .abacus-corner {
   position: absolute;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border: 3px solid var(--brass-light);
   pointer-events: none;
-  opacity: 0.85;
+  opacity: 0.9;
+  z-index: 3;
 }
 .corner-tl { top: 4px; left: 4px; border-right: 0; border-bottom: 0; border-top-left-radius: 5px; }
 .corner-tr { top: 4px; right: 4px; border-left: 0; border-bottom: 0; border-top-right-radius: 5px; }
 .corner-bl { bottom: 4px; left: 4px; border-right: 0; border-top: 0; border-bottom-left-radius: 5px; }
 .corner-br { bottom: 4px; right: 4px; border-left: 0; border-top: 0; border-bottom-right-radius: 5px; }
 
+/* Engraved top nameplate & twisted hemp rope rails */
+.abacus-top-rail,
+.abacus-bottom-rail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.abacus-top-rail {
+  margin-bottom: 9px;
+}
+
+.abacus-bottom-rail {
+  margin-top: 9px;
+}
+
+.rope-trim {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #d2ad6d 0px,
+    #d2ad6d 4px,
+    #8c622b 4px,
+    #8c622b 8px
+  );
+  border: 1px solid #3c230c;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.35), 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.abacus-plaque {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 13px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #4b2d12 0%, #2b1708 100%);
+  border: 1.5px solid var(--brass-mid);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 174, 0.25), 0 2px 6px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+
+.plaque-crest {
+  width: 34px;
+  height: auto;
+  display: block;
+}
+
+.plaque-title {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brass-light);
+}
+
+.rail-stud {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, var(--brass-shine), var(--brass-mid) 60%, var(--brass-dark));
+  border: 1px solid #2b1608;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+/* Recessed velvet/slate inner well holding the rods */
+.abacus-well {
+  padding: 4px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #1b0f07 0%, #2d180b 100%);
+  border: 1.5px solid rgba(200, 145, 53, 0.35);
+}
+
 .abacus-rods {
   display: flex;
   align-items: stretch;
   justify-content: center;
-  gap: 6px;
-  padding: 6px 8px;
-  background: linear-gradient(180deg, #172738 0%, #0e1a26 100%);
-  border-radius: 8px;
-  border: 2px solid #2b160b;
-  box-shadow: inset 0 6px 16px rgba(0, 0, 0, 0.65);
+  gap: 0;
+  padding: 6px 4px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(44, 86, 118, 0.28) 0%, transparent 70%),
+    linear-gradient(180deg, #162636 0%, #0d1925 55%, #09131d 100%);
+  border-radius: 6px;
+  border: 2px solid #241208;
+  box-shadow: inset 0 8px 20px rgba(0, 0, 0, 0.72);
   overflow-x: auto;
   max-width: 100%;
 }
@@ -1310,12 +1471,28 @@ input:focus-visible {
   align-items: center;
 }
 
+/* Subtle column divider hairline */
+.abacus-rod + .abacus-rod::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 24px;
+  bottom: 30px;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(246, 213, 132, 0.14), transparent);
+  pointer-events: none;
+}
+
 .rod-place-label {
   font-size: 0.7rem;
   font-weight: 700;
-  color: var(--brass-light);
-  letter-spacing: 0.04em;
-  margin-bottom: 5px;
+  color: var(--brass-shine);
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: rgba(58, 32, 14, 0.78);
+  border: 1px solid rgba(200, 145, 53, 0.42);
   text-align: center;
 }
 
@@ -1327,19 +1504,37 @@ input:focus-visible {
   align-items: center;
 }
 
+/* Continuous polished brass vertical rod */
 .rod-shaft-wrap::before {
   content: "";
   position: absolute;
   top: 0;
   bottom: 0;
   left: 50%;
-  width: 7px;
+  width: 8px;
   transform: translateX(-50%);
-  background: linear-gradient(90deg, #5e3c10 0%, #f1cc7d 42%, #b07d24 72%, #4a2d0a 100%);
+  background: linear-gradient(90deg, #4b2d09 0%, #f5d382 40%, #c18a2a 72%, #3f2407 100%);
   border-radius: 3px;
-  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.5);
+  box-shadow: 2px 0 7px rgba(0, 0, 0, 0.58);
   z-index: 0;
 }
+
+/* Top & bottom brass ferrule caps where rod meets the frame */
+.rod-ferrule {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 6px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--brass-shine), var(--brass-mid) 55%, var(--brass-dark));
+  border: 1px solid #3c2208;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+  z-index: 2;
+  pointer-events: none;
+}
+.ferrule-top { top: 0; }
+.ferrule-bottom { bottom: 0; }
 
 .rod-upper-deck {
   position: relative;
@@ -1352,26 +1547,38 @@ input:focus-visible {
   padding-top: 8px;
 }
 
+/* Seamless continuous dividing brass reckoning beam */
 .rod-beam {
   position: relative;
   z-index: 2;
-  width: calc(100% + 6px);
+  width: 100%;
   height: var(--beam-h);
-  background: linear-gradient(180deg, var(--brass-light) 0%, var(--brass-mid) 45%, var(--brass-dark) 100%);
-  border-top: 1px solid #fff2c9;
-  border-bottom: 1px solid #3c2208;
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55);
+  background: linear-gradient(180deg, var(--brass-shine) 0%, var(--brass-light) 18%, var(--brass-mid) 56%, var(--brass-dark) 100%);
+  border-top: 1px solid #fff5d4;
+  border-bottom: 1.5px solid #2f1805;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.62);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+.rod-beam.is-flash {
+  animation: beam-flash 280ms ease;
+}
+
+@keyframes beam-flash {
+  0% { filter: brightness(1); }
+  45% { filter: brightness(1.38); }
+  100% { filter: brightness(1); }
+}
+
 .rod-beam-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(255, 249, 224, 0.85);
-  box-shadow: 0 0 0 1px rgba(70, 42, 8, 0.6);
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #fffbe8, #f2d184);
+  border: 1px solid rgba(72, 42, 8, 0.85);
+  box-shadow: 0 0 6px rgba(255, 236, 178, 0.55);
 }
 
 .rod-lower-deck {
@@ -1387,34 +1594,65 @@ input:focus-visible {
   gap: 6px;
 }
 
+/* Tactile movable wooden/lacquered pirate beads */
 .bead {
   width: var(--bead-w);
   height: var(--bead-h);
-  border-radius: 46% / 50%;
-  border: 1.5px solid rgba(255, 232, 180, 0.55);
+  border-radius: 44% / 50%;
+  border: 1.5px solid rgba(255, 232, 180, 0.62);
   padding: 0;
   position: relative;
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), filter 150ms ease, box-shadow 150ms ease;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition:
+    transform 210ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 150ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
   box-shadow:
-    0 5px 8px rgba(0, 0, 0, 0.55),
-    inset 0 3px 4px rgba(255, 255, 255, 0.35),
-    inset 0 -4px 6px rgba(0, 0, 0, 0.35);
+    0 5px 9px rgba(0, 0, 0, 0.58),
+    inset 0 3px 5px rgba(255, 255, 255, 0.38),
+    inset 0 -5px 7px rgba(0, 0, 0, 0.38);
+}
+
+/* Center brass bore ring & specular gleam */
+.bead::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 5px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: rgba(38, 18, 6, 0.36);
+  border-top: 1px solid rgba(255, 238, 198, 0.28);
+  pointer-events: none;
 }
 
 .bead::after {
   content: "";
   position: absolute;
   top: 4px;
-  left: 18%;
-  width: 64%;
+  left: 16%;
+  width: 68%;
   height: 6px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.28);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.08));
   pointer-events: none;
 }
 
 .bead:hover {
-  filter: brightness(1.12);
+  filter: brightness(1.13);
+  border-color: var(--brass-shine);
+}
+
+.bead.is-dragging {
+  cursor: grabbing;
+  transition: none !important;
+  filter: brightness(1.18);
+  z-index: 6;
 }
 
 .bead-upper {
@@ -1427,43 +1665,107 @@ input:focus-visible {
 
 .bead-upper.is-active {
   transform: translateY(calc(var(--upper-deck-h) - var(--bead-h) - 16px));
+  border-color: #fff2c9;
   box-shadow:
-    0 3px 6px rgba(0, 0, 0, 0.6),
-    0 0 10px rgba(246, 213, 132, 0.45),
-    inset 0 3px 4px rgba(255, 255, 255, 0.4);
+    0 3px 6px rgba(0, 0, 0, 0.65),
+    0 0 12px rgba(246, 213, 132, 0.55),
+    inset 0 3px 4px rgba(255, 255, 255, 0.45);
 }
 
 .bead-lower.is-active {
   transform: translateY(calc(-1 * (var(--lower-deck-h) - (4 * var(--bead-h)) - 18px - 16px)));
+  border-color: #fff2c9;
   box-shadow:
-    0 3px 6px rgba(0, 0, 0, 0.6),
-    0 0 10px rgba(246, 213, 132, 0.42),
-    inset 0 3px 4px rgba(255, 255, 255, 0.4);
+    0 3px 6px rgba(0, 0, 0, 0.65),
+    0 0 11px rgba(246, 213, 132, 0.5),
+    inset 0 3px 4px rgba(255, 255, 255, 0.42);
 }
 
+/* Ivory/parchment ledger readout counter beneath each rod */
 .rod-value-readout {
-  margin-top: 6px;
+  margin-top: 7px;
   min-width: 34px;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 6px;
-  background: rgba(20, 10, 5, 0.72);
+  background: linear-gradient(180deg, #1b0f08, #110904);
   border: 1px solid rgba(246, 213, 132, 0.35);
-  color: var(--parchment-light);
-  font-size: 0.85rem;
+  color: rgba(250, 240, 216, 0.7);
+  font-size: 0.86rem;
   font-weight: 800;
   text-align: center;
   font-variant-numeric: tabular-nums;
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
 }
 
-.board-hint {
-  font-size: 0.82rem;
-  color: rgba(250, 240, 216, 0.86);
+.rod-value-readout.is-nonzero {
+  background: linear-gradient(180deg, #faf0d8, #e6cc96);
+  color: #241206;
+  border-color: var(--brass-mid);
+  box-shadow: 0 2px 6px rgba(246, 213, 132, 0.28);
+}
+
+/* Live breakdown & visual legend bar under the frame */
+.board-readout-bar {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.board-breakdown {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(8, 20, 32, 0.78);
+  border: 1px solid rgba(246, 213, 132, 0.42);
+  color: var(--brass-shine);
+  font-size: 0.84rem;
+  font-weight: 700;
   text-align: center;
-  max-width: 680px;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 16px;
+  font-size: 0.79rem;
+  color: rgba(250, 240, 216, 0.88);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 232, 180, 0.7);
+}
+.swatch-upper {
+  background: linear-gradient(180deg, var(--bead-upper-top), var(--bead-upper-low));
+}
+.swatch-lower {
+  background: linear-gradient(180deg, var(--bead-lower-top), var(--bead-lower-low));
+}
+
+.legend-tip {
+  color: rgba(246, 213, 132, 0.85);
+  font-style: italic;
 }
 
 .game-feedback {
+  position: relative;
+  z-index: 1;
   padding: 9px 16px;
   border-radius: var(--radius-sm);
   font-size: 0.9rem;
@@ -1688,6 +1990,19 @@ input:focus-visible {
 
 /* Tablet (≤ 960px) */
 @media (max-width: 960px) {
+  .desk-prop {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  .prop-compass {
+    left: 2px;
+    bottom: 72px;
+  }
+  .prop-seal-cluster {
+    right: 4px;
+    top: 8px;
+  }
+
   .floating-galleon {
     width: 185px;
     left: 6px;
@@ -1729,12 +2044,21 @@ input:focus-visible {
 /* Compact Tablet / Large Phone (≤ 640px) */
 @media (max-width: 640px) {
   :root {
-    --rod-width: 56px;
+    --rod-width: 58px;
     --bead-w: 44px;
     --bead-h: 26px;
     --upper-deck-h: 72px;
     --lower-deck-h: 168px;
     --beam-h: 15px;
+  }
+
+  .desk-prop {
+    display: none;
+  }
+
+  .game-board-table {
+    padding: 12px 8px 12px;
+    border-radius: var(--radius-md);
   }
 
   .floating-galleon {
@@ -1798,18 +2122,31 @@ input:focus-visible {
   }
 
   .game-main {
-    padding: 12px 10px;
+    padding: 12px 8px;
     gap: 10px;
   }
 
   .abacus-frame {
-    padding: 12px 10px 10px;
+    padding: 10px 8px 9px;
     border-width: 4px;
   }
 
+  .plaque-crest {
+    width: 26px;
+  }
+
+  .plaque-title {
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+  }
+
+  .abacus-well {
+    padding: 3px;
+  }
+
   .abacus-rods {
-    gap: 3px;
-    padding: 5px 5px;
+    gap: 0;
+    padding: 5px 2px;
   }
 
   .objective-strip {
@@ -1818,11 +2155,22 @@ input:focus-visible {
 
   .rod-place-label {
     font-size: 0.62rem;
+    padding: 1px 4px;
   }
 
   .rod-value-readout {
     font-size: 0.76rem;
     padding: 1px 5px;
+  }
+
+  .board-breakdown {
+    font-size: 0.76rem;
+    padding: 4px 10px;
+  }
+
+  .board-legend {
+    font-size: 0.74rem;
+    gap: 6px 10px;
   }
 
   .game-controls {
@@ -1838,16 +2186,12 @@ input:focus-visible {
   .controls-meta {
     text-align: center;
   }
-
-  .board-hint {
-    font-size: 0.76rem;
-  }
 }
 
 /* Narrow Phone (≤ 400px) — keeps 6-rod Level 6 crisp without overflow */
 @media (max-width: 400px) {
   :root {
-    --rod-width: 47px;
+    --rod-width: 48px;
     --bead-w: 39px;
     --bead-h: 23px;
     --upper-deck-h: 64px;
@@ -1861,7 +2205,7 @@ input:focus-visible {
   }
 
   .abacus-frame {
-    padding: 10px 7px 9px;
+    padding: 9px 5px 8px;
   }
 
   .btn-nav {
@@ -1871,6 +2215,10 @@ input:focus-visible {
 
   .ribbon-wing {
     width: 14px;
+  }
+
+  .rope-trim {
+    display: none;
   }
 }
 
@@ -1886,6 +2234,7 @@ body.reduce-motion .menu-btn::before {
   display: none;
 }
 
+body.reduce-motion .rod-beam.is-flash,
 body.reduce-motion .bead,
 body.reduce-motion .screen,
 body.reduce-motion .modal-card,
@@ -1901,7 +2250,8 @@ body.reduce-motion .level-card {
   .compass-watermark,
   .wave-layer,
   .floating-galleon,
-  .ember {
+  .ember,
+  .rod-beam.is-flash {
     animation: none;
   }
   .menu-btn::before {

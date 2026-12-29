@@ -320,23 +320,76 @@
           <span id="game-rod-meta" class="rod-meta">3 Rods &bull; Base-10</span>
         </div>
 
-        <!-- 2D Wooden Galleon Abacus Frame -->
-        <div class="abacus-stage">
+        <!-- 2D Pirate Captain's Game Board Table -->
+        <div class="abacus-stage game-board-table" id="game-board-table">
+          <!-- Flanking pirate desk decorations (purely visual, hidden on narrow phones) -->
+          <img
+            src="assets/images/desk-compass.svg"
+            alt=""
+            class="desk-prop prop-compass"
+            aria-hidden="true"
+            width="92"
+            height="92"
+          />
+          <div class="desk-prop prop-seal-cluster" aria-hidden="true">
+            <img
+              src="assets/images/wax-seal.svg"
+              alt=""
+              class="prop-wax-seal"
+              width="74"
+              height="74"
+            />
+            <span class="doubloon d1"></span>
+            <span class="doubloon d2"></span>
+          </div>
+
           <div id="abacus-frame" class="abacus-frame" aria-label="Interactive Galleon Abacus board">
             <div class="abacus-corner corner-tl" aria-hidden="true"></div>
             <div class="abacus-corner corner-tr" aria-hidden="true"></div>
             <div class="abacus-corner corner-bl" aria-hidden="true"></div>
             <div class="abacus-corner corner-br" aria-hidden="true"></div>
 
+            <!-- Engraved brass nameplate & rope rail trim -->
+            <div class="abacus-top-rail" aria-hidden="true">
+              <span class="rope-trim"></span>
+              <div class="abacus-plaque">
+                <img src="assets/images/board-crest-mini.svg" alt="" class="plaque-crest" width="40" height="17" />
+                <span class="plaque-title">Quartermaster's Abacus</span>
+              </div>
+              <span class="rope-trim"></span>
+            </div>
+
             <!-- Rods generated dynamically by script.js -->
-            <div id="abacus-rods" class="abacus-rods" role="group" aria-label="Abacus rods"></div>
+            <div class="abacus-well">
+              <div id="abacus-rods" class="abacus-rods" role="group" aria-label="Abacus rods"></div>
+            </div>
+
+            <div class="abacus-bottom-rail" aria-hidden="true">
+              <span class="rope-trim"></span>
+              <span class="rail-stud"></span>
+              <span class="rail-stud"></span>
+              <span class="rail-stud"></span>
+              <span class="rope-trim"></span>
+            </div>
           </div>
 
-          <p class="board-hint">
-            Upper deck bead = <strong>5</strong> &times; rod value &nbsp;|&nbsp;
-            Lower cargo beads = <strong>1</strong> &times; rod value &nbsp;|&nbsp;
-            Click beads to slide toward the brass beam.
-          </p>
+          <!-- Live place-value breakdown & compact visual legend -->
+          <div class="board-readout-bar">
+            <div id="board-breakdown" class="board-breakdown" role="status" aria-live="polite">
+              Total: 0 — all beads parked
+            </div>
+            <div class="board-legend" aria-label="Bead values legend">
+              <span class="legend-item">
+                <span class="legend-swatch swatch-upper" aria-hidden="true"></span>
+                Deck Bead = <strong>5&times;</strong>
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch swatch-lower" aria-hidden="true"></span>
+                Cargo Bead = <strong>1&times;</strong>
+              </span>
+              <span class="legend-item legend-tip">Click or drag beads</span>
+            </div>
+          </div>
 
           <!-- Live feedback banner -->
           <div id="game-feedback" class="game-feedback" role="status" aria-live="polite" hidden></div>
