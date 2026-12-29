@@ -1417,6 +1417,11 @@ input:focus-visible {
   transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
+.mirror-cell.is-mirror {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .mirror-cell.is-mirror:hover,
 .mirror-cell.is-mirror:focus-visible {
   border-color: var(--brass-shine);
@@ -2481,6 +2486,29 @@ input:focus-visible {
   border-top: 2px solid var(--brass-mid);
 }
 
+.btn,
+.menu-btn,
+.mirror-cell.is-mirror,
+.bead {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: coarse) {
+  .btn,
+  .menu-btn {
+    min-height: 44px;
+  }
+
+  .mirror-cell.is-mirror {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .bead {
+    touch-action: none;
+  }
+}
+
 .controls-group {
   display: flex;
   align-items: center;
@@ -2716,6 +2744,43 @@ input:focus-visible {
     opacity: 0.35;
     transform: scale(0.8);
   }
+
+  @media (min-width: 641px) and (max-width: 960px) {
+    .game-hud {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "left"
+        "stats"
+        "right";
+    }
+
+    .hud-left,
+    .hud-right {
+      justify-content: center;
+    }
+
+    .hud-stats {
+      flex-wrap: wrap;
+    }
+
+    .mirror-board-wrap {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .mirror-board {
+      margin-inline: auto;
+    }
+
+    .abacus-frame {
+      max-width: 100%;
+    }
+
+    .complete-stats-5,
+    .complete-stats-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
   .prop-compass {
     left: 2px;
     bottom: 72px;
@@ -2772,6 +2837,76 @@ input:focus-visible {
     --upper-deck-h: 72px;
     --lower-deck-h: 168px;
     --beam-h: 15px;
+  }
+
+  @media (max-width: 640px) {
+    .game-hud {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .hud-stats {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .stat-pill {
+      min-width: 0;
+    }
+
+    .hud-right {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .mirror-header-controls {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mirror-header-controls .btn {
+      width: 100%;
+    }
+
+    .mirror-board-wrap {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      padding: 6px 4px 10px;
+    }
+
+    .mirror-board {
+      margin-inline: auto;
+    }
+
+    .abacus-stage {
+      overflow-x: auto;
+    }
+
+    .abacus-frame {
+      min-width: max-content;
+    }
+
+    .modal-card {
+      width: calc(100% - 20px);
+      max-height: calc(100dvh - 20px);
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      flex-wrap: wrap;
+    }
+
+    .modal-footer .btn {
+      flex: 1 1 120px;
+    }
+
+    .complete-stats-5,
+    .complete-stats-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .desk-prop {
@@ -2958,6 +3093,20 @@ input:focus-visible {
 
   .rope-trim {
     display: none;
+  }
+
+  .hud-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mirror-header-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .complete-stats-5,
+  .complete-stats-4,
+  .complete-stats-3 {
+    grid-template-columns: 1fr;
   }
 }
 

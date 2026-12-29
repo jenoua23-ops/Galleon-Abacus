@@ -237,7 +237,8 @@ function cacheDom() {
   dom.modals = {
     help: document.getElementById("modal-help"),
     pause: document.getElementById("modal-pause"),
-    complete: document.getElementById("modal-complete")
+    complete: document.getElementById("modal-complete"),
+    defeat: document.getElementById("modal-defeat")
   };
 
   // Main Menu controls
@@ -340,6 +341,15 @@ function cacheDom() {
   dom.completeScore = document.getElementById("complete-score");
   dom.completeStars = document.getElementById("complete-stars");
   dom.completeMessage = document.getElementById("complete-message");
+  dom.defeatLevelLabel = document.getElementById("defeat-level-label");
+  dom.defeatReason = document.getElementById("defeat-reason");
+  dom.defeatStars = document.getElementById("defeat-stars");
+  dom.defeatTarget = document.getElementById("defeat-target");
+  dom.defeatMoves = document.getElementById("defeat-moves");
+  dom.defeatRotations = document.getElementById("defeat-rotations");
+  dom.defeatScore = document.getElementById("defeat-score");
+  dom.btnDefeatReplay = document.getElementById("btn-defeat-replay");
+  dom.btnDefeatChart = document.getElementById("btn-defeat-chart");
   dom.btnCompleteNext = document.getElementById("btn-complete-next");
   dom.btnCompleteReplay = document.getElementById("btn-complete-replay");
   dom.btnCompleteChart = document.getElementById("btn-complete-chart");
@@ -549,6 +559,7 @@ function handleTimerTimeout() {
   state.timerTimedOut = true;
   state.timerCompletionMs = state.timerDurationMs;
   updateTimerDom();
+  showDefeatScreen("Time expired.");
   showFeedback("Time expired. Restart the level to try again.", false);
 }
 
@@ -945,6 +956,19 @@ function openModal(name) {
   if (firstButton) {
     firstButton.focus();
   }
+}
+
+function showDefeatScreen(reason) {
+  const level = getCurrentLevel();
+  dom.defeatLevelLabel.textContent = `Level ${level.code} • ${level.title}`;
+  dom.defeatReason.textContent = reason;
+  dom.defeatStars.textContent = "☆☆☆";
+  dom.defeatStars.setAttribute("aria-label", "No stars earned");
+  dom.defeatTarget.textContent = formatNumber(level.target);
+  dom.defeatMoves.textContent = String(state.moves);
+  dom.defeatRotations.textContent = String(state.mirrorRotations);
+  dom.defeatScore.textContent = "0";
+  openModal("defeat");
 }
 
 function closeModal(name) {
@@ -2442,7 +2466,7 @@ function verifyManifest() {
   if (state.timerTimedOut) {
     playPuzzleFailure();
     playFailureEffect();
-    showFeedback("Time expired. Restart the level to try again.");
+    showDefeatScreen("Time expired.");
     return;
   }
 
@@ -2491,12 +2515,14 @@ function verifyManifest() {
   } else if (abacusOk && !beamOk) {
     playPuzzleFailure();
     playFailureEffect();
+    showDefeatScreen("The abacus matches, but the beacon is not lit.");
     showFeedback(
       `Abacus matches ${formatNumber(level.target)}! Rotate the brass mirrors until the target beacon lights up.`
     );
   } else if (!abacusOk && beamOk) {
     playPuzzleFailure();
     playFailureEffect();
+    showDefeatScreen("The beacon is lit, but the abacus does not match.");
     const diff = level.target - total;
     const direction = diff > 0 ? "add" : "remove";
     showFeedback(
@@ -2505,6 +2531,7 @@ function verifyManifest() {
   } else {
     playPuzzleFailure();
     playFailureEffect();
+    showDefeatScreen("The abacus and beacon are not aligned.");
     const diff = level.target - total;
     const direction = diff > 0 ? "add" : "remove";
     showFeedback(
@@ -2661,6 +2688,11 @@ function bindEvents() {
     restartLevel();
   });
   dom.btnCompleteChart.addEventListener("click", () => showScreen("levels"));
+  dom.btnDefeatReplay.addEventListener("click", () => {
+    closeModal("defeat");
+    restartLevel();
+  });
+  dom.btnDefeatChart.addEventListener("click", () => showScreen("levels"));
 
   // Generic modal close buttons & backdrop click
   document.querySelectorAll("[data-close-modal]").forEach((btn) => {
