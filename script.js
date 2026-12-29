@@ -7,10 +7,23 @@
 
 const STORAGE_KEY = "galleon_abacus_settings_v1";
 
+const DIR_VECTORS = {
+  N: { dr: -1, dc: 0, arrow: "↑" },
+  E: { dr: 0, dc: 1, arrow: "→" },
+  S: { dr: 1, dc: 0, arrow: "↓" },
+  W: { dr: 0, dc: -1, arrow: "←" }
+};
+
+/** Exact 90-degree flat-mirror reflection tables (screen coords: +r = S, +c = E) */
+const REFLECT_MAP = {
+  "/": { E: "N", N: "E", W: "S", S: "W" },
+  "\\": { E: "S", S: "E", W: "N", N: "W" }
+};
+
 /**
- * 6 Level Placeholder Configurations
- * All 6 levels remain unlocked so every placeholder screen
- * and responsive rod layout can be inspected and verified.
+ * 6 Level Configurations (Abacus Target + Phase 5 Rotating Mirror Optics)
+ * Each mirror starts misaligned so rotating mirrors 90° reflects the sunbeam
+ * around reef crates to light the target beacon.
  */
 const LEVELS = [
   {
@@ -20,8 +33,19 @@ const LEVELS = [
     difficulty: "Novice",
     rodCount: 3,
     target: 12,
-    objective: "Placeholder: Count 12 harbor crates onto the 3-rod deck abacus.",
-    placeholderNote: "Future phase: tutorial prompts & cargo sprite icons."
+    objective: "Count 12 crates on the abacus and rotate the mirrors to light the beacon.",
+    placeholderNote: "Phase 5: Rotate mirrors 90° to guide the sunbeam.",
+    optics: {
+      rows: 3,
+      cols: 5,
+      source: { r: 0, c: 0, dir: "E" },
+      target: { r: 2, c: 4 },
+      obstacles: [{ r: 2, c: 2 }],
+      mirrors: [
+        { r: 0, c: 3, initial: "/", solution: "\\" },
+        { r: 2, c: 3, initial: "/", solution: "\\" }
+      ]
+    }
   },
   {
     id: 2,
@@ -30,8 +54,19 @@ const LEVELS = [
     difficulty: "Sailor",
     rodCount: 4,
     target: 47,
-    objective: "Placeholder: Balance 47 supply barrels using upper and lower beads.",
-    placeholderNote: "Future phase: move-limit par targets."
+    objective: "Count 47 supply barrels and bounce the lantern beam past the reef crates.",
+    placeholderNote: "Phase 5: Watch for crate and wall collisions.",
+    optics: {
+      rows: 3,
+      cols: 5,
+      source: { r: 2, c: 0, dir: "E" },
+      target: { r: 0, c: 4 },
+      obstacles: [{ r: 0, c: 1 }, { r: 1, c: 4 }],
+      mirrors: [
+        { r: 2, c: 2, initial: "\\", solution: "/" },
+        { r: 0, c: 2, initial: "\\", solution: "/" }
+      ]
+    }
   },
   {
     id: 3,
@@ -40,8 +75,20 @@ const LEVELS = [
     difficulty: "Navigator",
     rodCount: 4,
     target: 168,
-    objective: "Placeholder: Record 168 spice chests across the 4-rod cargo ledger.",
-    placeholderNote: "Future phase: multi-step manifest additions."
+    objective: "Log 168 spice chests and align all 3 brass mirrors to the lower beacon.",
+    placeholderNote: "Phase 5: 3-mirror S-bend reflection.",
+    optics: {
+      rows: 4,
+      cols: 5,
+      source: { r: 0, c: 0, dir: "E" },
+      target: { r: 3, c: 1 },
+      obstacles: [{ r: 1, c: 1 }, { r: 1, c: 3 }],
+      mirrors: [
+        { r: 0, c: 4, initial: "/", solution: "\\" },
+        { r: 2, c: 4, initial: "\\", solution: "/" },
+        { r: 2, c: 1, initial: "\\", solution: "/" }
+      ]
+    }
   },
   {
     id: 4,
@@ -50,8 +97,21 @@ const LEVELS = [
     difficulty: "First Mate",
     rodCount: 5,
     target: 1205,
-    objective: "Placeholder: Log 1,205 nautical knots and rations across 5 rods.",
-    placeholderNote: "Future phase: storm-shift bead constraints."
+    objective: "Log 1,205 knots and route the north lantern beam through 4 rotating mirrors.",
+    placeholderNote: "Phase 5: 4-mirror zigzag navigation.",
+    optics: {
+      rows: 4,
+      cols: 5,
+      source: { r: 3, c: 0, dir: "N" },
+      target: { r: 0, c: 4 },
+      obstacles: [{ r: 3, c: 1 }, { r: 2, c: 3 }],
+      mirrors: [
+        { r: 1, c: 0, initial: "\\", solution: "/" },
+        { r: 1, c: 2, initial: "/", solution: "\\" },
+        { r: 3, c: 2, initial: "/", solution: "\\" },
+        { r: 3, c: 4, initial: "\\", solution: "/" }
+      ]
+    }
   },
   {
     id: 5,
@@ -60,8 +120,21 @@ const LEVELS = [
     difficulty: "Quartermaster",
     rodCount: 5,
     target: 4639,
-    objective: "Placeholder: Dial 4,639 doubloons to inspect the 5-rod lockbox.",
-    placeholderNote: "Future phase: locked-rod puzzle twists."
+    objective: "Dial 4,639 doubloons and weave the sunbeam around 3 guarded crates.",
+    placeholderNote: "Phase 5: 6×4 mirror chamber with tight turns.",
+    optics: {
+      rows: 4,
+      cols: 6,
+      source: { r: 0, c: 0, dir: "S" },
+      target: { r: 3, c: 5 },
+      obstacles: [{ r: 0, c: 2 }, { r: 1, c: 4 }, { r: 3, c: 3 }],
+      mirrors: [
+        { r: 2, c: 0, initial: "/", solution: "\\" },
+        { r: 2, c: 3, initial: "\\", solution: "/" },
+        { r: 0, c: 3, initial: "\\", solution: "/" },
+        { r: 0, c: 5, initial: "/", solution: "\\" }
+      ]
+    }
   },
   {
     id: 6,
@@ -70,8 +143,22 @@ const LEVELS = [
     difficulty: "Captain",
     rodCount: 6,
     target: 25840,
-    objective: "Placeholder: Total 25,840 fleet supplies across all 6 rods.",
-    placeholderNote: "Future phase: timed armada finale rules."
+    objective: "Total 25,840 fleet supplies and align all 5 mirrors across the grand deck.",
+    placeholderNote: "Phase 5: Finale 5-mirror reflection course.",
+    optics: {
+      rows: 4,
+      cols: 6,
+      source: { r: 0, c: 1, dir: "S" },
+      target: { r: 0, c: 5 },
+      obstacles: [{ r: 1, c: 5 }, { r: 2, c: 2 }, { r: 2, c: 5 }],
+      mirrors: [
+        { r: 3, c: 1, initial: "/", solution: "\\" },
+        { r: 3, c: 4, initial: "\\", solution: "/" },
+        { r: 1, c: 4, initial: "/", solution: "\\" },
+        { r: 1, c: 2, initial: "/", solution: "\\" },
+        { r: 0, c: 2, initial: "\\", solution: "/" }
+      ]
+    }
   }
 ];
 
@@ -92,6 +179,9 @@ const state = {
   settings: { ...DEFAULT_SETTINGS },
   verifiedLevels: new Set(),
   history: [], // Undo stack of [{ rods, moves }]
+  mirrors: [], // [{ r, c, type: "/" | "\\", initial }]
+  mirrorRotations: 0,
+  lastTrace: null,
   activeDragCleanup: null,
   feedbackTimer: null,
   savedBadgeTimer: null,
@@ -148,6 +238,8 @@ function cacheDom() {
   dom.hudTarget = document.getElementById("hud-target");
   dom.hudCurrent = document.getElementById("hud-current");
   dom.statCurrentPill = document.getElementById("stat-current-pill");
+  dom.hudBeam = document.getElementById("hud-beam");
+  dom.statBeamPill = document.getElementById("stat-beam-pill");
   dom.hudMoves = document.getElementById("hud-moves");
   dom.btnSoundToggle = document.getElementById("btn-sound-toggle");
   dom.soundIcon = document.getElementById("sound-icon");
@@ -155,6 +247,19 @@ function cacheDom() {
 
   dom.gameObjectiveText = document.getElementById("game-objective-text");
   dom.gameRodMeta = document.getElementById("game-rod-meta");
+
+  // Phase 5: Rotating mirrors deck
+  dom.mirrorBoard = document.getElementById("mirror-board");
+  dom.mirrorGrid = document.getElementById("mirror-grid");
+  dom.beamSvg = document.getElementById("beam-svg");
+  dom.beamGlowLine = document.getElementById("beam-glow-line");
+  dom.beamCoreLine = document.getElementById("beam-core-line");
+  dom.beamImpact = document.getElementById("beam-impact");
+  dom.mirrorDirectionReadout = document.getElementById("mirror-direction-readout");
+  dom.mirrorCollisionReadout = document.getElementById("mirror-collision-readout");
+  dom.mirrorRotationsMeta = document.getElementById("mirror-rotations-meta");
+  dom.btnResetMirrors = document.getElementById("btn-reset-mirrors");
+
   dom.abacusRods = document.getElementById("abacus-rods");
   dom.boardBreakdown = document.getElementById("board-breakdown");
   dom.gameFeedback = document.getElementById("game-feedback");
@@ -179,6 +284,7 @@ function cacheDom() {
   dom.completeLevelLabel = document.getElementById("complete-level-label");
   dom.completeTarget = document.getElementById("complete-target");
   dom.completeMoves = document.getElementById("complete-moves");
+  dom.completeRotations = document.getElementById("complete-rotations");
   dom.btnCompleteNext = document.getElementById("btn-complete-next");
   dom.btnCompleteReplay = document.getElementById("btn-complete-replay");
   dom.btnCompleteChart = document.getElementById("btn-complete-chart");
@@ -439,7 +545,7 @@ function renderLevelGrid() {
 
     const rodChip = document.createElement("span");
     rodChip.className = "meta-chip";
-    rodChip.textContent = `${level.rodCount} Rods`;
+    rodChip.textContent = `${level.rodCount} Rods • ${level.optics.mirrors.length} Mirrors`;
 
     const targetChip = document.createElement("span");
     targetChip.className = "meta-chip";
@@ -481,21 +587,321 @@ function startLevel(index) {
   state.rods = Array.from({ length: level.rodCount }, () => ({ upper: 0, lower: 0 }));
   state.moves = 0;
   state.history = [];
+  state.mirrors = level.optics.mirrors.map((m) => ({
+    r: m.r,
+    c: m.c,
+    type: m.initial,
+    initial: m.initial
+  }));
+  state.mirrorRotations = 0;
   cancelActiveDrag();
 
   dom.hudLevelCode.textContent = `LVL ${level.code} • ${level.difficulty.toUpperCase()}`;
   dom.gameLevelTitle.textContent = level.title;
   dom.hudTarget.textContent = formatNumber(level.target);
   dom.gameObjectiveText.textContent = level.objective;
-  dom.gameRodMeta.textContent = `${level.rodCount} Rods • Base-10`;
+  dom.gameRodMeta.textContent = `${level.rodCount} Rods • ${level.optics.mirrors.length} Mirrors`;
   dom.controlsPhaseNote.textContent = level.placeholderNote;
 
   dom.btnPrevLevel.disabled = safeIndex === 0;
   dom.btnNextLevel.disabled = safeIndex === LEVELS.length - 1;
 
+  renderMirrorBoard();
   renderAbacusBoard();
-  updateHud();
   showScreen("game");
+  updateMirrorTraceAndDom();
+  updateHud();
+}
+
+/* =========================================================
+   PHASE 5: ROTATING MIRRORS, REFLECTION & COLLISION ENGINE
+   ========================================================= */
+function findMirrorAt(r, c) {
+  return state.mirrors.find((m) => m.r === r && m.c === c) || null;
+}
+
+function isObstacleAt(optics, r, c) {
+  return optics.obstacles.some((o) => o.r === r && o.c === c);
+}
+
+/**
+ * Traces the lantern sunbeam step-by-step across the grid.
+ * Detects mirror reflections (90°), reef-crate collisions, boundary wall collisions,
+ * closed-loop cycles, and target beacon hits.
+ */
+function traceLightBeam(optics = getCurrentLevel().optics, mirrors = state.mirrors) {
+  const { rows, cols, source, target } = optics;
+  const pathPoints = [{ r: source.r, c: source.c, isCenter: true }];
+  const directions = [source.dir];
+  const hitMirrors = [];
+  const visitedStates = new Set();
+
+  let r = source.r;
+  let c = source.c;
+  let dir = source.dir;
+  let outcome = { type: "wall", r, c, dir, label: `Wall (${dir})` };
+  let steps = 0;
+  const maxSteps = rows * cols * 4 + 4;
+
+  while (steps < maxSteps) {
+    steps += 1;
+    const stateKey = `${r},${c},${dir}`;
+    if (visitedStates.has(stateKey)) {
+      outcome = { type: "loop", r, c, dir, label: "Beam Loop" };
+      break;
+    }
+    visitedStates.add(stateKey);
+
+    const vec = DIR_VECTORS[dir];
+    const nextR = r + vec.dr;
+    const nextC = c + vec.dc;
+
+    // Boundary wall collision detection
+    if (nextR < 0 || nextR >= rows || nextC < 0 || nextC >= cols) {
+      pathPoints.push({
+        r: r + vec.dr * 0.48,
+        c: c + vec.dc * 0.48,
+        isEdge: true,
+        dir
+      });
+      outcome = { type: "wall", r, c, dir, label: `Wall Hit (${dir})` };
+      break;
+    }
+
+    r = nextR;
+    c = nextC;
+
+    // Target beacon hit detection
+    if (r === target.r && c === target.c) {
+      pathPoints.push({ r, c, isCenter: true });
+      outcome = { type: "target", r, c, dir, label: "Beacon Lit!" };
+      break;
+    }
+
+    // Reef crate obstacle collision detection
+    if (isObstacleAt(optics, r, c)) {
+      pathPoints.push({
+        r: r - vec.dr * 0.34,
+        c: c - vec.dc * 0.34,
+        isObstacleEdge: true
+      });
+      outcome = { type: "obstacle", r, c, dir, label: "Crate Collision" };
+      break;
+    }
+
+    // Mirror reflection detection
+    const mirror = mirrors.find((m) => m.r === r && m.c === c);
+    if (mirror) {
+      pathPoints.push({ r, c, isCenter: true });
+      hitMirrors.push(`${r},${c}`);
+      dir = REFLECT_MAP[mirror.type][dir];
+      directions.push(dir);
+    }
+  }
+
+  return {
+    pathPoints,
+    directions,
+    currentDir: dir,
+    hitMirrors,
+    outcome,
+    lit: outcome.type === "target"
+  };
+}
+
+function renderMirrorBoard() {
+  const { optics } = getCurrentLevel();
+  if (dom.mirrorGrid.style) {
+    dom.mirrorGrid.style.gridTemplateColumns = `repeat(${optics.cols}, var(--mirror-cell, 62px))`;
+  }
+
+  const fragment = document.createDocumentFragment();
+
+  for (let r = 0; r < optics.rows; r++) {
+    for (let c = 0; c < optics.cols; c++) {
+      const mirror = findMirrorAt(r, c);
+      const isSource = optics.source.r === r && optics.source.c === c;
+      const isTarget = optics.target.r === r && optics.target.c === c;
+      const isObstacle = isObstacleAt(optics, r, c);
+
+      let cell;
+      if (mirror) {
+        cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "mirror-cell is-mirror";
+        cell.setAttribute(
+          "aria-label",
+          `Mirror at row ${r + 1}, column ${c + 1}, tilted ${mirror.type === "/" ? "forward slash" : "backslash"}. Click to rotate 90 degrees.`
+        );
+        const pivot = document.createElement("span");
+        pivot.className = "mirror-pivot";
+        const blade = document.createElement("span");
+        blade.className = "mirror-blade";
+        pivot.appendChild(blade);
+        cell.appendChild(pivot);
+        cell.addEventListener("click", () => rotateMirrorAt(r, c));
+      } else {
+        cell = document.createElement("div");
+        cell.className = "mirror-cell";
+        if (isSource) {
+          cell.classList.add("is-source");
+          const lantern = document.createElement("span");
+          lantern.className = "source-lantern";
+          lantern.textContent = DIR_VECTORS[optics.source.dir].arrow;
+          lantern.setAttribute("aria-label", `Lantern facing ${optics.source.dir}`);
+          cell.appendChild(lantern);
+        } else if (isTarget) {
+          cell.classList.add("is-target");
+          const beacon = document.createElement("span");
+          beacon.className = "target-beacon";
+          beacon.setAttribute("aria-label", "Target beacon");
+          cell.appendChild(beacon);
+        } else if (isObstacle) {
+          cell.classList.add("is-obstacle");
+          const crate = document.createElement("span");
+          crate.className = "crate-box";
+          crate.setAttribute("aria-label", "Reef crate obstacle");
+          cell.appendChild(crate);
+        }
+      }
+
+      cell.dataset.row = String(r);
+      cell.dataset.col = String(c);
+      fragment.appendChild(cell);
+    }
+  }
+
+  dom.mirrorGrid.innerHTML = "";
+  dom.mirrorGrid.appendChild(fragment);
+}
+
+function rotateMirrorAt(r, c) {
+  const mirror = findMirrorAt(r, c);
+  if (!mirror) return;
+
+  // 90° rotation toggles '/' ↔ '\'
+  mirror.type = mirror.type === "/" ? "\\" : "/";
+  state.mirrorRotations += 1;
+
+  updateMirrorTraceAndDom();
+  updateHud();
+  checkLiveMatchHint();
+}
+
+function resetMirrors() {
+  state.mirrors.forEach((m) => {
+    m.type = m.initial;
+  });
+  state.mirrorRotations = 0;
+  updateMirrorTraceAndDom();
+  updateHud();
+  showFeedback("Mirrors reset to their starting angles.");
+}
+
+function updateMirrorTraceAndDom() {
+  const { optics } = getCurrentLevel();
+  const trace = traceLightBeam(optics, state.mirrors);
+  state.lastTrace = trace;
+
+  // Sync mirror tilts, active hit glow, obstacle collision highlight, target lit state
+  const cells = dom.mirrorGrid.children || [];
+  for (let i = 0; i < cells.length; i++) {
+    const cell = cells[i];
+    const r = Number(cell.dataset.row);
+    const c = Number(cell.dataset.col);
+    const mirror = findMirrorAt(r, c);
+
+    if (mirror) {
+      cell.classList.toggle("is-slash", mirror.type === "/");
+      cell.classList.toggle("is-backslash", mirror.type === "\\");
+      cell.classList.toggle("is-hit", trace.hitMirrors.includes(`${r},${c}`));
+      cell.setAttribute("aria-pressed", String(mirror.type !== mirror.initial));
+      cell.setAttribute(
+        "aria-label",
+        `Mirror at row ${r + 1}, column ${c + 1}, orientation ${mirror.type}. Click to rotate 90 degrees.`
+      );
+    }
+
+    if (cell.classList.contains("is-obstacle")) {
+      const collided = trace.outcome.type === "obstacle" && trace.outcome.r === r && trace.outcome.c === c;
+      cell.classList.toggle("is-collided", collided);
+    }
+
+    if (cell.classList.contains("is-target")) {
+      cell.classList.toggle("is-lit", trace.lit);
+    }
+  }
+
+  // Update direction path & collision badges
+  if (dom.mirrorDirectionReadout) {
+    dom.mirrorDirectionReadout.textContent = `Beam: ${trace.directions.join(" → ")}`;
+  }
+  if (dom.mirrorCollisionReadout) {
+    dom.mirrorCollisionReadout.textContent = trace.outcome.label;
+    dom.mirrorCollisionReadout.classList.toggle("is-lit", trace.lit);
+    dom.mirrorCollisionReadout.classList.toggle("is-loop", trace.outcome.type === "loop");
+  }
+  if (dom.mirrorRotationsMeta) {
+    dom.mirrorRotationsMeta.textContent = `Rotations: ${state.mirrorRotations}`;
+  }
+
+  renderBeamSvg(trace, optics);
+}
+
+function renderBeamSvg(trace, optics) {
+  if (!dom.beamSvg || !dom.beamGlowLine || !dom.beamCoreLine) return;
+
+  const boardRect =
+    typeof dom.mirrorBoard.getBoundingClientRect === "function"
+      ? dom.mirrorBoard.getBoundingClientRect()
+      : null;
+
+  let width = boardRect && boardRect.width > 0 ? boardRect.width : optics.cols * 66 + 12;
+  let height = boardRect && boardRect.height > 0 ? boardRect.height : optics.rows * 66 + 12;
+
+  const getPointCoords = (pt) => {
+    const clampedR = Math.max(0, Math.min(optics.rows - 1, Math.round(pt.r)));
+    const clampedC = Math.max(0, Math.min(optics.cols - 1, Math.round(pt.c)));
+    const targetCell = (dom.mirrorGrid.children || []).find(
+      (el) => Number(el.dataset.row) === clampedR && Number(el.dataset.col) === clampedC
+    );
+
+    if (boardRect && boardRect.width > 0 && targetCell && typeof targetCell.getBoundingClientRect === "function") {
+      const rect = targetCell.getBoundingClientRect();
+      const cx = rect.left - boardRect.left + rect.width / 2;
+      const cy = rect.top - boardRect.top + rect.height / 2;
+      const drOffset = pt.r - clampedR;
+      const dcOffset = pt.c - clampedC;
+      return {
+        x: cx + dcOffset * rect.width,
+        y: cy + drOffset * rect.height
+      };
+    }
+
+    // Fallback formula for non-layout / headless verification
+    const step = 66;
+    const pad = 39;
+    return {
+      x: pad + pt.c * step,
+      y: pad + pt.r * step
+    };
+  };
+
+  const coords = trace.pathPoints.map(getPointCoords);
+  const pointsStr = coords.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+
+  dom.beamSvg.setAttribute("viewBox", `0 0 ${width.toFixed(1)} ${height.toFixed(1)}`);
+  dom.beamSvg.classList.toggle("is-lit", trace.lit);
+  dom.beamGlowLine.setAttribute("points", pointsStr);
+  dom.beamCoreLine.setAttribute("points", pointsStr);
+
+  if (dom.beamImpact && coords.length > 0) {
+    const end = coords[coords.length - 1];
+    dom.beamImpact.setAttribute("cx", end.x.toFixed(1));
+    dom.beamImpact.setAttribute("cy", end.y.toFixed(1));
+    dom.beamImpact.classList.add("is-visible");
+    dom.beamImpact.classList.toggle("is-lit", trace.lit);
+  }
 }
 
 function resetBeads() {
@@ -665,10 +1071,16 @@ function updateHud(animateBump = false) {
   const level = getCurrentLevel();
   const total = calculateTotal();
   const isMatch = total === level.target;
+  const beamLit = Boolean(state.lastTrace && state.lastTrace.lit);
 
   dom.hudCurrent.textContent = formatNumber(total);
   dom.hudMoves.textContent = String(state.moves);
   dom.statCurrentPill.classList.toggle("is-match", isMatch);
+
+  if (dom.hudBeam && dom.statBeamPill) {
+    dom.hudBeam.textContent = beamLit ? "Lit" : "Unlit";
+    dom.statBeamPill.classList.toggle("is-lit", beamLit);
+  }
 
   if (dom.btnUndo) {
     dom.btnUndo.disabled = state.history.length === 0;
@@ -1063,8 +1475,14 @@ function toggleLowerBead(rodIdx, beadIdx) {
 
 function checkLiveMatchHint() {
   const level = getCurrentLevel();
-  if (calculateTotal() === level.target) {
-    showFeedback(`Exact match (${formatNumber(level.target)})! Press "Verify Manifest" to complete.`, true);
+  const abacusOk = calculateTotal() === level.target;
+  const beamOk = Boolean(state.lastTrace && state.lastTrace.lit);
+
+  if (abacusOk && beamOk) {
+    showFeedback(
+      `Abacus (${formatNumber(level.target)}) & Beacon aligned! Press "Verify Manifest" to complete.`,
+      true
+    );
   } else if (!dom.gameFeedback.hidden && dom.gameFeedback.classList.contains("is-success")) {
     clearFeedback();
   }
@@ -1073,21 +1491,36 @@ function checkLiveMatchHint() {
 function verifyManifest() {
   const level = getCurrentLevel();
   const total = calculateTotal();
+  const abacusOk = total === level.target;
+  const beamOk = Boolean(state.lastTrace && state.lastTrace.lit);
 
-  if (total === level.target) {
+  if (abacusOk && beamOk) {
     state.verifiedLevels.add(level.id);
     updateProgressBadges();
     dom.completeLevelLabel.textContent = `Level ${level.code} • ${level.title}`;
     dom.completeTarget.textContent = formatNumber(level.target);
     dom.completeMoves.textContent = String(state.moves);
+    if (dom.completeRotations) {
+      dom.completeRotations.textContent = String(state.mirrorRotations);
+    }
     dom.btnCompleteNext.textContent =
       state.currentLevelIndex < LEVELS.length - 1 ? "Next Level" : "Back to Chart";
     openModal("complete");
+  } else if (abacusOk && !beamOk) {
+    showFeedback(
+      `Abacus matches ${formatNumber(level.target)}! Rotate the brass mirrors until the target beacon lights up.`
+    );
+  } else if (!abacusOk && beamOk) {
+    const diff = level.target - total;
+    const direction = diff > 0 ? "add" : "remove";
+    showFeedback(
+      `Beacon is lit! On the abacus, ${direction} ${formatNumber(Math.abs(diff))} to reach ${formatNumber(level.target)}.`
+    );
   } else {
     const diff = level.target - total;
     const direction = diff > 0 ? "add" : "remove";
     showFeedback(
-      `Current total is ${formatNumber(total)} — ${direction} ${formatNumber(Math.abs(diff))} to match ${formatNumber(level.target)}.`
+      `Current total is ${formatNumber(total)} (${direction} ${formatNumber(Math.abs(diff))}) and rotate mirrors to light the beacon.`
     );
   }
 }
@@ -1190,6 +1623,7 @@ function bindEvents() {
       startLevel(state.currentLevelIndex + 1);
     }
   });
+  dom.btnResetMirrors.addEventListener("click", resetMirrors);
   dom.btnUndo.addEventListener("click", undoLastMove);
   dom.btnReset.addEventListener("click", resetBeads);
   dom.btnVerify.addEventListener("click", verifyManifest);
@@ -1268,9 +1702,14 @@ function bindEvents() {
     }
   });
 
-  // Cancel any in-progress drag if the window loses focus
+  // Cancel any in-progress drag if the window loses focus & keep SVG beam aligned on resize
   if (typeof window.addEventListener === "function") {
     window.addEventListener("blur", cancelActiveDrag);
+    window.addEventListener("resize", () => {
+      if (state.currentScreen === "game" && state.lastTrace) {
+        renderBeamSvg(state.lastTrace, getCurrentLevel().optics);
+      }
+    });
   }
 }
 

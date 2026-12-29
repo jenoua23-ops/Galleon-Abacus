@@ -1156,7 +1156,8 @@ input:focus-visible {
   background: rgba(34, 20, 8, 0.82);
 }
 
-.stat-current.is-match {
+.stat-current.is-match,
+.stat-beam.is-lit {
   border-color: var(--success-border);
   background: rgba(23, 74, 52, 0.88);
 }
@@ -1188,7 +1189,8 @@ input:focus-visible {
   100% { transform: scale(1); }
 }
 
-.stat-current.is-match .stat-value {
+.stat-current.is-match .stat-value,
+.stat-beam.is-lit .stat-value {
   color: var(--success-text);
 }
 
@@ -1250,6 +1252,505 @@ input:focus-visible {
   padding: 3px 9px;
   border-radius: 6px;
   white-space: nowrap;
+}
+
+/* =========================================================
+   PHASE 5: INTERACTIVE ROTATING MIRRORS DECK
+   ========================================================= */
+.mirror-panel {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  padding: 16px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mirror-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+}
+
+.mirror-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mirror-title {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  color: var(--brass-light);
+  letter-spacing: 0.03em;
+}
+
+.mirror-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 0.78rem;
+}
+
+.beam-readout,
+.beam-telemetry,
+.collision-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.beam-readout {
+  background: rgba(14, 28, 42, 0.85);
+  border: 1px solid rgba(246, 213, 132, 0.48);
+  color: var(--brass-shine);
+}
+
+.beam-telemetry {
+  background: rgba(24, 38, 56, 0.78);
+  border: 1px solid rgba(169, 232, 255, 0.36);
+  color: #cfeeff;
+  font-variant-numeric: tabular-nums;
+}
+
+.collision-badge {
+  background: rgba(94, 46, 22, 0.82);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-text);
+}
+
+.collision-badge.is-lit {
+  background: rgba(24, 82, 56, 0.88);
+  border-color: var(--success-border);
+  color: var(--success-text);
+}
+
+.collision-badge.is-loop {
+  background: rgba(88, 32, 74, 0.85);
+  border-color: #d98ad4;
+  color: #ffe8fd;
+}
+
+.mirror-board-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.mirror-board {
+  position: relative;
+  display: inline-block;
+  padding: 8px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #1b0f08 0%, #2a170c 100%);
+  border: 2.5px solid var(--brass-mid);
+  box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.68), 0 10px 24px rgba(0, 0, 0, 0.45);
+  max-width: 100%;
+}
+
+.mirror-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+}
+
+.mirror-cell {
+  position: relative;
+  width: var(--mirror-cell, 62px);
+  height: var(--mirror-cell, 62px);
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 224, 170, 0.03) 0px,
+      rgba(255, 224, 170, 0.03) 1px,
+      transparent 1px,
+      transparent 10px
+    ),
+    linear-gradient(160deg, #172a3c 0%, #0e1c2a 100%);
+  border: 1px solid rgba(200, 145, 53, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--parchment-light);
+}
+
+/* Interactive rotating brass mirror tile */
+.mirror-cell.is-mirror {
+  cursor: pointer;
+  background: linear-gradient(160deg, #1f3950 0%, #102131 100%);
+  border: 1.5px solid rgba(246, 213, 132, 0.56);
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.mirror-cell.is-mirror:hover,
+.mirror-cell.is-mirror:focus-visible {
+  border-color: var(--brass-shine);
+  box-shadow: 0 0 14px rgba(246, 200, 96, 0.42), inset 0 0 10px rgba(246, 213, 132, 0.16);
+}
+
+.mirror-cell.is-mirror:active {
+  transform: scale(0.95);
+}
+
+/* Subtle brass turntable pivot inside each mirror cell */
+.mirror-pivot {
+  position: relative;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  border: 1px dashed rgba(246, 213, 132, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* Rotating glass/brass mirror blade (toggles 90deg smoothly between -45deg and +45deg) */
+.mirror-blade {
+  width: 92%;
+  height: 11px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    #fff8dc 0%,
+    #a9e8ff 30%,
+    #f5d27a 58%,
+    #7f5214 100%
+  );
+  border: 1.5px solid #fff6d2;
+  box-shadow: 0 0 10px rgba(170, 232, 255, 0.48), 0 3px 6px rgba(0, 0, 0, 0.58);
+  transition: transform 240ms cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 180ms ease;
+}
+
+.mirror-cell.is-slash .mirror-blade {
+  transform: rotate(-45deg);
+}
+
+.mirror-cell.is-backslash .mirror-blade {
+  transform: rotate(45deg);
+}
+
+.mirror-cell.is-hit .mirror-blade {
+  box-shadow: 0 0 16px rgba(255, 230, 128, 0.95), 0 0 6px #fffbe8;
+}
+
+/* Source Lantern tile */
+.mirror-cell.is-source {
+  background: radial-gradient(circle, rgba(255, 214, 102, 0.28) 0%, #102233 72%);
+  border-color: var(--brass-light);
+}
+
+.source-lantern {
+  position: relative;
+  width: 66%;
+  height: 66%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #fffce0, #ffd463 45%, #b87314 100%);
+  border: 2px solid #fff4c4;
+  box-shadow: 0 0 18px rgba(255, 212, 99, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #3a1f05;
+}
+
+/* Wooden reef crate obstacle */
+.mirror-cell.is-obstacle {
+  background: linear-gradient(155deg, #5e381d 0%, #3a200e 100%);
+  border-color: #8f5c30;
+}
+
+.crate-box {
+  width: 76%;
+  height: 76%;
+  border-radius: 5px;
+  border: 2px solid #b38047;
+  background:
+    linear-gradient(45deg, transparent 44%, #8d5c2b 44%, #8d5c2b 56%, transparent 56%),
+    linear-gradient(-45deg, transparent 44%, #8d5c2b 44%, #8d5c2b 56%, transparent 56%),
+    linear-gradient(180deg, #6e4220, #46260f);
+  box-shadow: inset 0 1px 0 rgba(255, 224, 170, 0.25), 0 3px 6px rgba(0, 0, 0, 0.5);
+}
+
+.mirror-cell.is-obstacle.is-collided {
+  border-color: #ff8052;
+  box-shadow: 0 0 14px rgba(255, 112, 67, 0.65);
+}
+
+/* Target Beacon receiver */
+.mirror-cell.is-target {
+  background: radial-gradient(circle, rgba(72, 148, 128, 0.24) 0%, #0d1d2a 72%);
+  border: 1.5px dashed rgba(116, 218, 172, 0.62);
+}
+
+.target-beacon {
+  width: 66%;
+  height: 66%;
+  border-radius: 50%;
+  border: 2.5px solid #6bc79e;
+  background: radial-gradient(circle, #183d32 0%, #0d221c 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 8px rgba(107, 199, 158, 0.35);
+  transition: background 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+.target-beacon::after {
+  content: "";
+  width: 42%;
+  height: 42%;
+  border-radius: 50%;
+  background: #6bc79e;
+  opacity: 0.7;
+}
+
+.mirror-cell.is-target.is-lit {
+  border-style: solid;
+  border-color: #a8ffd5;
+  box-shadow: 0 0 20px rgba(85, 196, 140, 0.72);
+}
+
+.mirror-cell.is-target.is-lit .target-beacon {
+  background: radial-gradient(circle, #f3fff8 0%, #55c48c 55%, #1d6b47 100%);
+  border-color: #fff6c9;
+  box-shadow: 0 0 22px rgba(116, 240, 178, 0.95);
+  transform: scale(1.08);
+}
+
+.mirror-cell.is-target.is-lit .target-beacon::after {
+  background: #fffce6;
+  opacity: 1;
+}
+
+/* SVG sunbeam overlay */
+.beam-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+
+.beam-glow-line {
+  fill: none;
+  stroke: rgba(255, 206, 86, 0.65);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: url(#beamGlow);
+}
+
+.beam-core-line {
+  fill: none;
+  stroke: #fff7d1;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 10 6;
+  animation: beam-flow 0.75s linear infinite;
+}
+
+.beam-svg.is-lit .beam-glow-line {
+  stroke: rgba(112, 240, 178, 0.72);
+}
+
+.beam-svg.is-lit .beam-core-line {
+  stroke: #f2fff7;
+}
+
+@keyframes beam-flow {
+  from { stroke-dashoffset: 32; }
+  to { stroke-dashoffset: 0; }
+}
+
+.beam-impact {
+  fill: #ff7e4d;
+  stroke: #fff3d1;
+  stroke-width: 2;
+  opacity: 0;
+  transform-origin: center;
+}
+
+.beam-impact.is-visible {
+  opacity: 1;
+}
+
+.beam-impact.is-lit {
+  fill: #70f0b2;
+  r: 8;
+}
+
+.beam-impact.is-loop {
+  fill: #e398df;
+}
+
+/* Phase 6: Reflection node flares, collision shockwave ring, sparks & photon */
+.reflection-node {
+  fill: #fff7d1;
+  stroke: #ffd463;
+  stroke-width: 2;
+  opacity: 0.85;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 220ms cubic-bezier(0.22, 1.35, 0.36, 1), opacity 220ms ease;
+}
+
+.reflection-node.is-lit {
+  fill: #f0fff6;
+  stroke: #70f0b2;
+}
+
+.reflection-node.is-pulse {
+  animation: node-flare 340ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+@keyframes node-flare {
+  0% { transform: scale(1); opacity: 0.85; }
+  45% { transform: scale(2.1); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.85; }
+}
+
+.beam-impact-ring {
+  fill: none;
+  stroke: #ff8c52;
+  stroke-width: 2.5;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.beam-impact-ring.is-visible {
+  animation: impact-ring-pulse 1.2s ease-out infinite;
+}
+
+.beam-impact-ring.is-lit {
+  stroke: #70f0b2;
+  animation: impact-ring-lit 1.6s ease-out infinite;
+}
+
+.beam-impact-ring.is-loop {
+  stroke: #df8ede;
+  stroke-dasharray: 5 4;
+  animation: impact-ring-pulse 1s linear infinite;
+}
+
+@keyframes impact-ring-pulse {
+  0% { transform: scale(0.7); opacity: 0.95; }
+  100% { transform: scale(2.35); opacity: 0; }
+}
+
+@keyframes impact-ring-lit {
+  0% { transform: scale(0.8); opacity: 0.95; }
+  100% { transform: scale(2.9); opacity: 0; }
+}
+
+.spark-ray {
+  stroke: #ffd278;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.9;
+  animation: spark-flicker 0.65s ease-in-out infinite alternate;
+}
+
+.spark-ray.is-obstacle {
+  stroke: #ff8b54;
+}
+
+.spark-ray.is-lit {
+  stroke: #8affc4;
+}
+
+@keyframes spark-flicker {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+
+.beam-photon {
+  pointer-events: none;
+  opacity: 0.96;
+}
+
+.photon-core {
+  fill: #ffffff;
+  filter: drop-shadow(0 0 6px #ffe680);
+}
+
+.beam-svg.is-lit .photon-core {
+  fill: #f0fff7;
+  filter: drop-shadow(0 0 8px #70f0b2);
+}
+
+.beam-svg.is-loop .beam-glow-line {
+  stroke: rgba(217, 138, 212, 0.68);
+}
+
+.beam-svg.is-loop .beam-core-line {
+  stroke: #ffe8fd;
+}
+
+.beam-svg.is-burst .beam-glow-line {
+  stroke-width: 12;
+  transition: stroke-width 180ms ease;
+}
+
+.beam-svg.is-burst .photon-core {
+  r: 6.2;
+}
+
+.mirror-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  font-size: 0.78rem;
+  color: rgba(250, 240, 216, 0.88);
+}
+
+.m-legend-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 240, 198, 0.7);
+}
+.dot-source { background: #ffd463; box-shadow: 0 0 6px #ffd463; }
+.dot-mirror { background: linear-gradient(135deg, #a9e8ff, #f5d27a); border-radius: 3px; }
+.dot-obstacle { background: #8d5c2b; border-radius: 2px; }
+.dot-target { background: #55c48c; }
+
+.mirror-rotations-meta {
+  font-weight: 700;
+  color: var(--brass-light);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(14, 28, 42, 0.72);
+  border: 1px solid rgba(246, 213, 132, 0.3);
+}
+
+.complete-stats-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 /* =========================================================
@@ -2108,6 +2609,22 @@ input:focus-visible {
     border-radius: var(--radius-md);
   }
 
+  .mirror-panel {
+    padding: 12px 10px 12px;
+  }
+
+  :root {
+    --mirror-cell: 52px;
+  }
+
+  .mirror-board {
+    padding: 6px;
+  }
+
+  .mirror-grid {
+    gap: 3px;
+  }
+
   .floating-galleon {
     width: 150px;
     left: -18px;
@@ -2244,6 +2761,7 @@ input:focus-visible {
     --upper-deck-h: 64px;
     --lower-deck-h: 148px;
     --beam-h: 13px;
+    --mirror-cell: 46px;
   }
 
   .stat-pill {
@@ -2284,6 +2802,11 @@ body.reduce-motion .menu-btn::before {
 body.reduce-motion .rod-beam.is-flash,
 body.reduce-motion .stat-value.is-bump,
 body.reduce-motion .bead.is-settling,
+body.reduce-motion .beam-core-line,
+body.reduce-motion .beam-impact-ring,
+body.reduce-motion .spark-ray,
+body.reduce-motion .reflection-node,
+body.reduce-motion .mirror-blade,
 body.reduce-motion .bead,
 body.reduce-motion .screen,
 body.reduce-motion .modal-card,
@@ -2302,7 +2825,11 @@ body.reduce-motion .level-card {
   .ember,
   .rod-beam.is-flash,
   .stat-value.is-bump,
-  .bead.is-settling {
+  .bead.is-settling,
+  .beam-core-line,
+  .beam-impact-ring,
+  .spark-ray,
+  .reflection-node {
     animation: none;
   }
   .menu-btn::before {

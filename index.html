@@ -279,6 +279,10 @@
             <span class="stat-label">Abacus</span>
             <strong id="hud-current" class="stat-value">0</strong>
           </div>
+          <div class="stat-pill stat-beam" id="stat-beam-pill">
+            <span class="stat-label">Beacon</span>
+            <strong id="hud-beam" class="stat-value">Unlit</strong>
+          </div>
           <div class="stat-pill">
             <span class="stat-label">Moves</span>
             <strong id="hud-moves" class="stat-value">0</strong>
@@ -319,6 +323,83 @@
           </div>
           <span id="game-rod-meta" class="rod-meta">3 Rods &bull; Base-10</span>
         </div>
+
+        <!-- Phase 5: Interactive Rotating Mirrors Deck -->
+        <section id="mirror-panel" class="mirror-panel panel-pirate" aria-labelledby="mirror-heading">
+          <span class="rivet rivet-tl" aria-hidden="true"></span>
+          <span class="rivet rivet-tr" aria-hidden="true"></span>
+          <span class="rivet rivet-bl" aria-hidden="true"></span>
+          <span class="rivet rivet-br" aria-hidden="true"></span>
+
+          <div class="mirror-header">
+            <div class="mirror-title-group">
+              <span class="placeholder-tag">Phase 5 &bull; Sunbeam Optics</span>
+              <h3 id="mirror-heading" class="mirror-title">Rotating Mirror Deck</h3>
+            </div>
+            <div class="mirror-header-controls">
+              <span id="mirror-direction-readout" class="beam-readout" role="status" aria-live="polite">
+                Beam: E
+              </span>
+              <span id="mirror-telemetry-readout" class="beam-telemetry">
+                0 Bounces &bull; 0 Tiles
+              </span>
+              <span id="mirror-collision-readout" class="collision-badge">
+                Checking...
+              </span>
+              <button id="btn-pulse-beam" class="btn btn-secondary btn-sm" type="button">
+                Pulse Beam
+              </button>
+              <button id="btn-reset-mirrors" class="btn btn-nav btn-sm" type="button">
+                Reset Mirrors
+              </button>
+            </div>
+          </div>
+
+          <div class="mirror-board-wrap">
+            <div id="mirror-board" class="mirror-board" role="group" aria-label="Rotating mirror puzzle grid">
+              <!-- Grid cells generated dynamically by script.js -->
+              <div id="mirror-grid" class="mirror-grid"></div>
+              <!-- SVG light beam, moving photon, reflection flares & collision sparks overlay -->
+              <svg id="beam-svg" class="beam-svg" aria-hidden="true" preserveAspectRatio="none">
+                <defs>
+                  <filter id="beamGlow" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="3.8" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                  <radialGradient id="photonHalo" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+                    <stop offset="40%" stop-color="#ffe88a" stop-opacity="0.92" />
+                    <stop offset="100%" stop-color="#ffaa2b" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <polyline id="beam-glow-line" class="beam-glow-line" points="" />
+                <polyline id="beam-core-line" class="beam-core-line" points="" />
+                <!-- Reflection node flares generated dynamically at each mirror bounce -->
+                <g id="beam-nodes" class="beam-nodes"></g>
+                <!-- Collision shockwave & spark rays -->
+                <circle id="beam-impact-ring" class="beam-impact-ring" cx="-20" cy="-20" r="8" />
+                <g id="beam-sparks" class="beam-sparks"></g>
+                <circle id="beam-impact" class="beam-impact" cx="-20" cy="-20" r="6" />
+                <!-- Moving photon comet traveling smoothly along the reflection path -->
+                <g id="beam-photon" class="beam-photon" transform="translate(-30,-30)">
+                  <circle class="photon-halo" cx="0" cy="0" r="14" fill="url(#photonHalo)" />
+                  <circle id="beam-photon-core" class="photon-core" cx="0" cy="0" r="4.5" />
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="mirror-legend" aria-label="Mirror deck legend">
+            <span class="legend-item"><span class="m-legend-dot dot-source"></span> Lantern</span>
+            <span class="legend-item"><span class="m-legend-dot dot-mirror"></span> Mirror (click to rotate 90&deg;)</span>
+            <span class="legend-item"><span class="m-legend-dot dot-obstacle"></span> Reef Crate</span>
+            <span class="legend-item"><span class="m-legend-dot dot-target"></span> Target Beacon</span>
+            <span id="mirror-rotations-meta" class="mirror-rotations-meta">Rotations: 0</span>
+          </div>
+        </section>
 
         <!-- 2D Pirate Captain's Game Board Table -->
         <div class="abacus-stage game-board-table" id="game-board-table">
@@ -436,12 +517,13 @@
           <ul class="help-list">
             <li><strong>Upper Deck Bead (Crimson):</strong> Worth <strong>5</strong> times its rod value when pushed down to the brass beam.</li>
             <li><strong>Lower Cargo Beads (Gold):</strong> Worth <strong>1</strong> times the rod value each when pushed up to the brass beam.</li>
-            <li><strong>Verify Manifest:</strong> Match the target number shown in the top HUD and press <em>Verify Manifest</em> to complete the level placeholder.</li>
+            <li><strong>Rotating Mirrors (Phase 5):</strong> Click or press Enter/Space on any brass mirror to rotate it <strong>90&deg;</strong> (<code>/</code> &harr; <code>\</code>) and reflect the golden lantern beam around reef crates into the target beacon.</li>
+            <li><strong>Verify Manifest:</strong> Match the abacus target number <strong>and</strong> light the target beacon, then press <em>Verify Manifest</em>.</li>
             <li><strong>Mouse &amp; Touch:</strong> Click/tap beads to toggle, or <strong>drag &amp; flick</strong> them smoothly along the brass rod (linked beads slide together).</li>
             <li><strong>Keyboard Shortcuts:</strong> Focus a bead and press <code>&uarr;</code>/<code>&darr;</code> to slide, <code>Z</code> to undo, <code>R</code> to reset, and <code>Esc</code> to open or close the menu.</li>
           </ul>
           <div class="modal-note">
-            <strong>Phase 4 Interaction:</strong> Full coupled drag-and-drop, touch flick support, arrow-key navigation, spring settle animations, and Undo history.
+            <strong>Phase 6 Light Beam:</strong> Continuous traveling photon pulse, accurate orthogonal reflection paths, mirror bounce flares, obstacle/wall spark bursts, loop vortex, and on-demand <em>Pulse Beam</em> burst.
           </div>
         </div>
         <footer class="modal-footer">
@@ -482,7 +564,7 @@
           </div>
           <p class="complete-note-small">Star rating rules finalize in a future phase</p>
 
-          <dl class="complete-stats">
+          <dl class="complete-stats complete-stats-3">
             <div>
               <dt>Target</dt>
               <dd id="complete-target">12</dd>
@@ -490,6 +572,10 @@
             <div>
               <dt>Moves</dt>
               <dd id="complete-moves">0</dd>
+            </div>
+            <div>
+              <dt>Rotations</dt>
+              <dd id="complete-rotations">0</dd>
             </div>
           </dl>
         </div>
