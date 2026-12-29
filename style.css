@@ -1775,6 +1775,30 @@ input:focus-visible {
   font-weight: 800;
 }
 
+.level-hints {
+  color: #6b4e20;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.mirror-cell.is-hint {
+  box-shadow: 0 0 0 3px #ffd76a, 0 0 18px rgba(255, 215, 106, 0.9);
+  animation: hint-pulse 0.9s ease-in-out 3;
+}
+
+.abacus-rod.is-hint,
+.bead.is-hint {
+  box-shadow: 0 0 0 3px #ffd76a, 0 0 18px rgba(255, 215, 106, 0.9);
+  animation: hint-pulse 0.9s ease-in-out 3;
+}
+
+@keyframes hint-pulse {
+  50% {
+    filter: brightness(1.35);
+    transform: scale(1.04);
+  }
+}
+
 /* =========================================================
    INTERACTIVE 2D PIRATE GAME BOARD & WOODEN ABACUS
    ========================================================= */

@@ -186,6 +186,7 @@ const state = {
   settings: { ...DEFAULT_SETTINGS },
   verifiedLevels: new Set(),
   levelScores: {},
+  hintUsage: {},
   history: [], // Undo stack of [{ rods, moves }]
   mirrors: [], // [{ r, c, type: "/" | "\\", initial }]
   mirrorRotations: 0,
@@ -269,6 +270,7 @@ function cacheDom() {
   dom.hudMoves = document.getElementById("hud-moves");
   dom.btnSoundToggle = document.getElementById("btn-sound-toggle");
   dom.btnTimerRestart = document.getElementById("btn-timer-restart");
+  dom.btnHint = document.getElementById("btn-hint");
   dom.soundIcon = document.getElementById("sound-icon");
   dom.btnPause = document.getElementById("btn-pause");
 
@@ -556,6 +558,17 @@ function loadProgress() {
         }
       });
     }
+    if (!Array.isArray(parsed) && parsed.hints && typeof parsed.hints === "object") {
+      Object.entries(parsed.hints).forEach(([id, used]) => {
+        const levelId = Number(id);
+        if (
+          LEVELS.some((level) => level.id === levelId) &&
+          Number.isInteger(used)
+        ) {
+          state.hintUsage[levelId] = Math.max(0, Math.min(2, used));
+        }
+      });
+    }
   } catch {
     // Ignore storage errors (e.g., restricted file:// contexts)
   }
@@ -568,7 +581,8 @@ function saveProgress() {
         PROGRESS_STORAGE_KEY,
         JSON.stringify({
           verified: Array.from(state.verifiedLevels),
-          scores: state.levelScores
+          scores: state.levelScores,
+          hints: state.hintUsage
         })
       );
     }
@@ -765,6 +779,7 @@ function renderLevelGrid() {
     const isVerified = state.verifiedLevels.has(level.id);
     const isUnlocked = isLevelUnlocked(index);
     const scoreData = state.levelScores[level.id];
+    const hintsUsed = state.hintUsage[level.id] || 0;
 
     const card = document.createElement("article");
     card.className = `level-card${isVerified ? " is-verified" : ""}${isUnlocked ? "" : " is-locked"}`;
@@ -828,6 +843,10 @@ function renderLevelGrid() {
     score.className = "level-score";
     score.textContent = scoreData ? `Score: ${formatNumber(scoreData.score)}` : "No score";
 
+    const hintIndicator = document.createElement("span");
+    hintIndicator.className = "level-hints";
+    hintIndicator.textContent = `Hints: ${2 - hintsUsed}/2`;
+
     const openBtn = document.createElement("button");
     openBtn.className = "btn btn-primary btn-open-level";
     openBtn.type = "button";
@@ -835,7 +854,7 @@ function renderLevelGrid() {
     openBtn.disabled = !isUnlocked;
     openBtn.addEventListener("click", () => startLevel(index));
 
-    foot.append(stars, score, openBtn);
+    foot.append(stars, score, hintIndicator, openBtn);
     card.append(head, title, desc, meta, foot);
     fragment.appendChild(card);
   });
@@ -866,6 +885,7 @@ function startLevel(index) {
     initial: m.initial
   }));
   state.mirrorRotations = 0;
+  updateHintIndicator();
   cancelActiveDrag();
 
   dom.hudLevelCode.textContent = `LVL ${level.code} • ${level.difficulty.toUpperCase()}`;
@@ -1079,6 +1099,7 @@ function rotateMirrorAt(r, c) {
   // 90° rotation toggles '/' ↔ '\'
   mirror.type = mirror.type === "/" ? "\\" : "/";
   state.mirrorRotations += 1;
+  clearHintHighlights();
 
   updateMirrorTraceAndDom();
   updateHud();
@@ -1147,6 +1168,104 @@ function updateMirrorTraceAndDom() {
   }
 
   renderBeamSvg(trace, optics);
+}
+
+function clearHintHighlights() {
+  if (dom.mirrorGrid) {
+    dom.mirrorGrid.querySelectorAll(".is-hint").forEach((cell) => {
+      cell.classList.remove("is-hint");
+    });
+  }
+  if (dom.abacusRods) {
+    dom.abacusRods.querySelectorAll(".is-hint").forEach((el) => {
+      el.classList.remove("is-hint");
+    });
+  }
+}
+
+function updateHintIndicator() {
+  if (!dom.btnHint) return;
+  const level = getCurrentLevel();
+  const used = state.hintUsage[level.id] || 0;
+  const remaining = Math.max(0, 2 - used);
+  dom.btnHint.textContent = `💡 Hint (${remaining}/2)`;
+  dom.btnHint.disabled = remaining === 0;
+  dom.btnHint.title =
+    remaining > 0
+      ? `Use one of ${remaining} remaining hints`
+      : "No hints remaining for this level";
+}
+
+function getTargetRodDigits(level) {
+  const digits = [];
+  let remaining = level.target;
+  for (let power = level.rodCount - 1; power >= 0; power--) {
+    const unit = Math.pow(10, power);
+    const digit = Math.floor(remaining / unit);
+    digits.push(digit);
+    remaining -= digit * unit;
+  }
+  return digits;
+}
+
+function useHint() {
+  const level = getCurrentLevel();
+  const used = state.hintUsage[level.id] || 0;
+  if (used >= 2) {
+    showFeedback("No hints remaining for this level.");
+    return;
+  }
+
+  clearHintHighlights();
+  const misaligned = level.optics.mirrors.find((config) => {
+    const mirror = state.mirrors.find((item) => item.r === config.r && item.c === config.c);
+    return !mirror || mirror.type !== config.solution;
+  });
+
+  if (misaligned) {
+    const targetType = misaligned.solution;
+    const cell = dom.mirrorGrid.querySelector(
+      `.mirror-cell[data-row="${misaligned.r}"][data-col="${misaligned.c}"]`
+    );
+    if (cell) cell.classList.add("is-hint");
+    state.hintUsage[level.id] = used + 1;
+    updateHintIndicator();
+    saveProgress();
+    showFeedback(
+      `Hint: rotate the mirror at row ${misaligned.r + 1}, column ${misaligned.c + 1} to ${targetType === "/" ? "forward slash" : "backslash"}.`
+    );
+    return;
+  }
+
+  const targetDigits = getTargetRodDigits(level);
+  const mismatchIndex = state.rods.findIndex((rod, index) => {
+    return getRodDigit(rod) !== targetDigits[index];
+  });
+  if (mismatchIndex >= 0) {
+    const rodEl = dom.abacusRods.querySelector(
+      `.abacus-rod[data-rod-index="${mismatchIndex}"]`
+    );
+    if (rodEl) {
+      rodEl.classList.add("is-hint");
+      const targetDigit = targetDigits[mismatchIndex];
+      const bead = targetDigit >= 5
+        ? rodEl.querySelector(".bead-upper")
+        : rodEl.querySelector(".bead-lower");
+      if (bead) bead.classList.add("is-hint");
+    }
+    state.hintUsage[level.id] = used + 1;
+    updateHintIndicator();
+    saveProgress();
+    showFeedback(
+      `Hint: set the ${getPlaceLabel(level.rodCount - 1 - mismatchIndex)} rod to digit ${targetDigits[mismatchIndex]}.`
+    );
+    return;
+  }
+
+  state.hintUsage[level.id] = used + 1;
+  updateHintIndicator();
+  saveProgress();
+  showFeedback("Hint: the puzzle is ready. Press Verify Manifest.");
 }
 
 function createSvgElement(tag, attrs = {}) {
@@ -1996,6 +2115,7 @@ function setUpperBead(rodIdx, nextUpper) {
   pushUndoSnapshot();
   rod.upper = nextUpper;
   state.moves += 1;
+  clearHintHighlights();
   syncAbacusDom();
   updateHud(true);
   flashRodBeam(rodIdx);
@@ -2012,6 +2132,7 @@ function setLowerBead(rodIdx, nextLower) {
   pushUndoSnapshot();
   rod.lower = nextLower;
   state.moves += 1;
+  clearHintHighlights();
   syncAbacusDom();
   updateHud(true);
   flashRodBeam(rodIdx);
@@ -2158,6 +2279,7 @@ function handleResetProgressClick() {
 
   state.verifiedLevels.clear();
   state.levelScores = {};
+  state.hintUsage = {};
   saveProgress();
   updateProgressBadges();
   renderLevelGrid();
@@ -2230,6 +2352,7 @@ function bindEvents() {
   });
   dom.btnPulseBeam.addEventListener("click", triggerBeamBurst);
   dom.btnResetMirrors.addEventListener("click", resetMirrors);
+  dom.btnHint.addEventListener("click", useHint);
   dom.btnTimerRestart.addEventListener("click", restartLevel);
   dom.btnUndo.addEventListener("click", undoLastMove);
   dom.btnReset.addEventListener("click", resetBeads);
