@@ -219,7 +219,8 @@ const state = {
   timerRunning: false,
   timerPaused: false,
   timerTimedOut: false,
-  timerCompletionMs: 0
+  timerCompletionMs: 0,
+  gamePaused: false
 };
 
 /** Cached DOM References */
@@ -594,6 +595,21 @@ function resumeTimer() {
   }
 }
 
+function pauseGameplay() {
+  state.gamePaused = true;
+  pauseTimer();
+  stopBeamAnimation();
+  cancelActiveDrag();
+}
+
+function resumeGameplay() {
+  state.gamePaused = false;
+  resumeTimer();
+  if (state.settings.animationsEnabled && state.currentScreen === "game") {
+    startBeamAnimation();
+  }
+}
+
 function stopTimerForCompletion() {
   if (!state.timerRunning) return;
   clearTimerInterval();
@@ -897,8 +913,10 @@ function showScreen(name) {
   }
 
   if (name === "game") {
+    resumeGameplay();
     resumeTimer();
   } else {
+    pauseGameplay();
     pauseTimer();
   }
 
@@ -920,7 +938,7 @@ function openModal(name) {
   if (!modal) return;
   modal.hidden = false;
   if (state.currentScreen === "game" && name !== "complete") {
-    pauseTimer();
+    pauseGameplay();
   }
 
   const firstButton = modal.querySelector("button:not(.btn-close), .btn-close");
@@ -935,7 +953,7 @@ function closeModal(name) {
     modal.hidden = true;
   }
   if (state.currentScreen === "game" && name !== "complete") {
-    resumeTimer();
+    resumeGameplay();
   }
 }
 
