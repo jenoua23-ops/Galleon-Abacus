@@ -182,6 +182,14 @@ const state = {
   mirrors: [], // [{ r, c, type: "/" | "\\", initial }]
   mirrorRotations: 0,
   lastTrace: null,
+  beamCoords: [],
+  beamCumLengths: [],
+  beamTotalLength: 0,
+  beamDistance: 0,
+  beamBurstUntil: 0,
+  beamLastFrameTime: 0,
+  beamRafId: null,
+  beamLastNodeIdx: -1,
   activeDragCleanup: null,
   feedbackTimer: null,
   savedBadgeTimer: null,
@@ -254,10 +262,17 @@ function cacheDom() {
   dom.beamSvg = document.getElementById("beam-svg");
   dom.beamGlowLine = document.getElementById("beam-glow-line");
   dom.beamCoreLine = document.getElementById("beam-core-line");
+  dom.beamNodes = document.getElementById("beam-nodes");
+  dom.beamImpactRing = document.getElementById("beam-impact-ring");
+  dom.beamSparks = document.getElementById("beam-sparks");
   dom.beamImpact = document.getElementById("beam-impact");
+  dom.beamPhoton = document.getElementById("beam-photon");
+  dom.beamPhotonCore = document.getElementById("beam-photon-core");
   dom.mirrorDirectionReadout = document.getElementById("mirror-direction-readout");
+  dom.mirrorTelemetryReadout = document.getElementById("mirror-telemetry-readout");
   dom.mirrorCollisionReadout = document.getElementById("mirror-collision-readout");
   dom.mirrorRotationsMeta = document.getElementById("mirror-rotations-meta");
+  dom.btnPulseBeam = document.getElementById("btn-pulse-beam");
   dom.btnResetMirrors = document.getElementById("btn-reset-mirrors");
 
   dom.abacusRods = document.getElementById("abacus-rods");
@@ -384,6 +399,13 @@ function applySettingsToDom() {
   if (document.body && document.body.classList) {
     document.body.classList.toggle("reduce-motion", !state.settings.animationsEnabled);
   }
+
+  // Start or stop the live traveling photon animation based on motion setting
+  if (!state.settings.animationsEnabled) {
+    stopBeamAnimation();
+  } else if (state.currentScreen === "game" && state.beamTotalLength > 0) {
+    startBeamAnimation();
+  }
 }
 
 function syncSwitch(buttonEl, isOn) {
@@ -466,6 +488,9 @@ function showScreen(name) {
   }
   if (name === "title") {
     updateProgressBadges();
+  }
+  if (name !== "game") {
+    stopBeamAnimation();
   }
 
   window.scrollTo({ top: 0, behavior: "instant" });
@@ -634,19 +659,33 @@ function traceLightBeam(optics = getCurrentLevel().optics, mirrors = state.mirro
   const pathPoints = [{ r: source.r, c: source.c, isCenter: true }];
   const directions = [source.dir];
   const hitMirrors = [];
+  const hitVertices = [];
+  const segments = [];
   const visitedStates = new Set();
 
   let r = source.r;
   let c = source.c;
+  let segStartR = source.r;
+  let segStartC = source.c;
   let dir = source.dir;
   let outcome = { type: "wall", r, c, dir, label: `Wall (${dir})` };
   let steps = 0;
   const maxSteps = rows * cols * 4 + 4;
 
+  const pushSegment = (endR, endC, segDir) => {
+    const lengthCells = Math.abs(endR - segStartR) + Math.abs(endC - segStartC);
+    if (lengthCells > 0) {
+      segments.push({ r1: segStartR, c1: segStartC, r2: endR, c2: endC, dir: segDir, lengthCells });
+    }
+    segStartR = endR;
+    segStartC = endC;
+  };
+
   while (steps < maxSteps) {
     steps += 1;
     const stateKey = `${r},${c},${dir}`;
     if (visitedStates.has(stateKey)) {
+      pushSegment(r, c, dir);
       outcome = { type: "loop", r, c, dir, label: "Beam Loop" };
       break;
     }
@@ -658,12 +697,10 @@ function traceLightBeam(optics = getCurrentLevel().optics, mirrors = state.mirro
 
     // Boundary wall collision detection
     if (nextR < 0 || nextR >= rows || nextC < 0 || nextC >= cols) {
-      pathPoints.push({
-        r: r + vec.dr * 0.48,
-        c: c + vec.dc * 0.48,
-        isEdge: true,
-        dir
-      });
+      const edgeR = r + vec.dr * 0.48;
+      const edgeC = c + vec.dc * 0.48;
+      pathPoints.push({ r: edgeR, c: edgeC, isEdge: true, dir });
+      pushSegment(edgeR, edgeC, dir);
       outcome = { type: "wall", r, c, dir, label: `Wall Hit (${dir})` };
       break;
     }
@@ -674,17 +711,17 @@ function traceLightBeam(optics = getCurrentLevel().optics, mirrors = state.mirro
     // Target beacon hit detection
     if (r === target.r && c === target.c) {
       pathPoints.push({ r, c, isCenter: true });
+      pushSegment(r, c, dir);
       outcome = { type: "target", r, c, dir, label: "Beacon Lit!" };
       break;
     }
 
     // Reef crate obstacle collision detection
     if (isObstacleAt(optics, r, c)) {
-      pathPoints.push({
-        r: r - vec.dr * 0.34,
-        c: c - vec.dc * 0.34,
-        isObstacleEdge: true
-      });
+      const hitR = r - vec.dr * 0.34;
+      const hitC = c - vec.dc * 0.34;
+      pathPoints.push({ r: hitR, c: hitC, isObstacleEdge: true });
+      pushSegment(hitR, hitC, dir);
       outcome = { type: "obstacle", r, c, dir, label: "Crate Collision" };
       break;
     }
@@ -692,15 +729,26 @@ function traceLightBeam(optics = getCurrentLevel().optics, mirrors = state.mirro
     // Mirror reflection detection
     const mirror = mirrors.find((m) => m.r === r && m.c === c);
     if (mirror) {
+      const outDir = REFLECT_MAP[mirror.type][dir];
       pathPoints.push({ r, c, isCenter: true });
+      pushSegment(r, c, dir);
       hitMirrors.push(`${r},${c}`);
-      dir = REFLECT_MAP[mirror.type][dir];
+      hitVertices.push({ r, c, incomingDir: dir, outgoingDir: outDir, mirrorType: mirror.type });
+      dir = outDir;
       directions.push(dir);
     }
   }
 
+  const totalCells = Number(
+    segments.reduce((acc, s) => acc + s.lengthCells, 0).toFixed(1)
+  );
+
   return {
     pathPoints,
+    segments,
+    hitVertices,
+    bounceCount: hitMirrors.length,
+    totalCells,
     directions,
     currentDir: dir,
     hitMirrors,
@@ -832,9 +880,13 @@ function updateMirrorTraceAndDom() {
     }
   }
 
-  // Update direction path & collision badges
+  // Update direction path, telemetry & collision badges
   if (dom.mirrorDirectionReadout) {
     dom.mirrorDirectionReadout.textContent = `Beam: ${trace.directions.join(" → ")}`;
+  }
+  if (dom.mirrorTelemetryReadout) {
+    const bounceLabel = trace.bounceCount === 1 ? "Bounce" : "Bounces";
+    dom.mirrorTelemetryReadout.textContent = `${trace.bounceCount} ${bounceLabel} • ${trace.totalCells} Tiles`;
   }
   if (dom.mirrorCollisionReadout) {
     dom.mirrorCollisionReadout.textContent = trace.outcome.label;
@@ -846,6 +898,195 @@ function updateMirrorTraceAndDom() {
   }
 
   renderBeamSvg(trace, optics);
+}
+
+function createSvgElement(tag, attrs = {}) {
+  const el =
+    typeof document.createElementNS === "function"
+      ? document.createElementNS("http://www.w3.org/2000/svg", tag)
+      : document.createElement(tag);
+  Object.entries(attrs).forEach(([key, value]) => {
+    el.setAttribute(key, String(value));
+  });
+  return el;
+}
+
+function computeCumulativeLengths(coords) {
+  const cum = [0];
+  let total = 0;
+  for (let i = 1; i < coords.length; i++) {
+    const dx = coords[i].x - coords[i - 1].x;
+    const dy = coords[i].y - coords[i - 1].y;
+    total += Math.hypot(dx, dy);
+    cum.push(total);
+  }
+  return { cum, total };
+}
+
+function samplePointAtDistance(coords, cumLengths, dist) {
+  if (coords.length === 0) return { x: -30, y: -30, segIndex: 0 };
+  if (coords.length === 1 || dist <= 0) return { x: coords[0].x, y: coords[0].y, segIndex: 0 };
+  const total = cumLengths[cumLengths.length - 1];
+  if (dist >= total) {
+    const last = coords[coords.length - 1];
+    return { x: last.x, y: last.y, segIndex: coords.length - 1 };
+  }
+  for (let i = 1; i < cumLengths.length; i++) {
+    if (dist <= cumLengths[i]) {
+      const span = cumLengths[i] - cumLengths[i - 1];
+      const t = span > 0 ? (dist - cumLengths[i - 1]) / span : 0;
+      return {
+        x: coords[i - 1].x + (coords[i].x - coords[i - 1].x) * t,
+        y: coords[i - 1].y + (coords[i].y - coords[i - 1].y) * t,
+        segIndex: i - 1
+      };
+    }
+  }
+  const fallback = coords[coords.length - 1];
+  return { x: fallback.x, y: fallback.y, segIndex: coords.length - 1 };
+}
+
+function renderBeamInteractionEffects(coords, trace) {
+  const isLoop = trace.outcome.type === "loop";
+  const isObstacle = trace.outcome.type === "obstacle";
+
+  // 1. Reflection node flares at every mirror bounce vertex
+  if (dom.beamNodes) {
+    dom.beamNodes.innerHTML = "";
+    // Interior vertices (indices 1 .. coords.length - 2) match trace.hitVertices
+    for (let i = 1; i < coords.length - 1; i++) {
+      const pt = coords[i];
+      const node = createSvgElement("circle", {
+        class: `reflection-node${trace.lit ? " is-lit" : ""}`,
+        cx: pt.x.toFixed(1),
+        cy: pt.y.toFixed(1),
+        r: "5.2"
+      });
+      node.dataset.vertexIdx = String(i - 1);
+      dom.beamNodes.appendChild(node);
+    }
+  }
+
+  // 2. Impact shockwave ring & directional deflection spark rays at beam endpoint
+  if (coords.length > 0) {
+    const end = coords[coords.length - 1];
+
+    if (dom.beamImpactRing) {
+      dom.beamImpactRing.setAttribute("cx", end.x.toFixed(1));
+      dom.beamImpactRing.setAttribute("cy", end.y.toFixed(1));
+      dom.beamImpactRing.classList.add("is-visible");
+      dom.beamImpactRing.classList.toggle("is-lit", trace.lit);
+      dom.beamImpactRing.classList.toggle("is-loop", isLoop);
+    }
+
+    if (dom.beamSparks) {
+      dom.beamSparks.innerHTML = "";
+      const rayAngles = trace.lit
+        ? [0, 45, 90, 135, 180, 225, 270, 315]
+        : [25, 70, 115, 160, 205, 250, 295, 340];
+      const rInner = trace.lit ? 9 : 6;
+      const rOuter = trace.lit ? 18 : 13;
+      const sparkCls = `spark-ray${trace.lit ? " is-lit" : isObstacle ? " is-obstacle" : ""}`;
+
+      rayAngles.forEach((deg) => {
+        const rad = (deg * Math.PI) / 180;
+        const ray = createSvgElement("line", {
+          class: sparkCls,
+          x1: (end.x + Math.cos(rad) * rInner).toFixed(1),
+          y1: (end.y + Math.sin(rad) * rInner).toFixed(1),
+          x2: (end.x + Math.cos(rad) * rOuter).toFixed(1),
+          y2: (end.y + Math.sin(rad) * rOuter).toFixed(1)
+        });
+        dom.beamSparks.appendChild(ray);
+      });
+    }
+  }
+}
+
+function positionPhotonAt(dist) {
+  if (!dom.beamPhoton || state.beamCoords.length === 0) return;
+  const pt = samplePointAtDistance(state.beamCoords, state.beamCumLengths, dist);
+  dom.beamPhoton.setAttribute("transform", `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`);
+
+  // Trigger subtle flare on the mirror reflection node as the photon passes through it
+  const nodeIdx = pt.segIndex - 1;
+  if (nodeIdx >= 0 && nodeIdx !== state.beamLastNodeIdx && dom.beamNodes) {
+    state.beamLastNodeIdx = nodeIdx;
+    const node = (dom.beamNodes.children || [])[nodeIdx];
+    if (node && node.classList) {
+      node.classList.remove("is-pulse");
+      if (typeof node.offsetWidth === "number") void node.offsetWidth;
+      node.classList.add("is-pulse");
+    }
+  }
+}
+
+function stepBeamAnimation(now) {
+  if (!state.settings.animationsEnabled || state.currentScreen !== "game" || state.beamTotalLength <= 0) {
+    stopBeamAnimation();
+    return;
+  }
+
+  const dtSec = state.beamLastFrameTime > 0 ? Math.min(0.08, (now - state.beamLastFrameTime) / 1000) : 0.016;
+  state.beamLastFrameTime = now;
+
+  const isBurst = now < state.beamBurstUntil;
+  if (dom.beamSvg) {
+    dom.beamSvg.classList.toggle("is-burst", isBurst);
+  }
+
+  const speedPxPerSec = isBurst ? 410 : 185;
+  state.beamDistance += speedPxPerSec * dtSec;
+  if (state.beamDistance > state.beamTotalLength) {
+    state.beamDistance = 0;
+    state.beamLastNodeIdx = -1;
+  }
+
+  positionPhotonAt(state.beamDistance);
+
+  if (typeof window.requestAnimationFrame === "function") {
+    state.beamRafId = window.requestAnimationFrame(stepBeamAnimation);
+  }
+}
+
+function startBeamAnimation() {
+  if (!state.settings.animationsEnabled || state.beamTotalLength <= 0) {
+    positionPhotonAt(state.beamTotalLength);
+    return;
+  }
+  if (state.beamRafId !== null) return;
+  state.beamLastFrameTime = 0;
+  if (typeof window.requestAnimationFrame === "function") {
+    state.beamRafId = window.requestAnimationFrame(stepBeamAnimation);
+  } else {
+    // Headless fallback: place photon at start of path
+    positionPhotonAt(0);
+  }
+}
+
+function stopBeamAnimation() {
+  if (state.beamRafId !== null && typeof window.cancelAnimationFrame === "function") {
+    window.cancelAnimationFrame(state.beamRafId);
+  }
+  state.beamRafId = null;
+  state.beamLastFrameTime = 0;
+  if (dom.beamSvg) {
+    dom.beamSvg.classList.remove("is-burst");
+  }
+}
+
+function triggerBeamBurst() {
+  state.beamDistance = 0;
+  state.beamLastNodeIdx = -1;
+  state.beamBurstUntil = (typeof Date.now === "function" ? Date.now() : 0) + 950;
+  if (typeof performance !== "undefined" && typeof performance.now === "function") {
+    state.beamBurstUntil = performance.now() + 950;
+  }
+  positionPhotonAt(0);
+  if (state.settings.animationsEnabled) {
+    if (dom.beamSvg) dom.beamSvg.classList.add("is-burst");
+    startBeamAnimation();
+  }
 }
 
 function renderBeamSvg(trace, optics) {
@@ -889,9 +1130,11 @@ function renderBeamSvg(trace, optics) {
 
   const coords = trace.pathPoints.map(getPointCoords);
   const pointsStr = coords.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+  const isLoop = trace.outcome.type === "loop";
 
   dom.beamSvg.setAttribute("viewBox", `0 0 ${width.toFixed(1)} ${height.toFixed(1)}`);
   dom.beamSvg.classList.toggle("is-lit", trace.lit);
+  dom.beamSvg.classList.toggle("is-loop", isLoop);
   dom.beamGlowLine.setAttribute("points", pointsStr);
   dom.beamCoreLine.setAttribute("points", pointsStr);
 
@@ -901,6 +1144,25 @@ function renderBeamSvg(trace, optics) {
     dom.beamImpact.setAttribute("cy", end.y.toFixed(1));
     dom.beamImpact.classList.add("is-visible");
     dom.beamImpact.classList.toggle("is-lit", trace.lit);
+    dom.beamImpact.classList.toggle("is-loop", isLoop);
+  }
+
+  renderBeamInteractionEffects(coords, trace);
+
+  // Store arc-length polyline data for the traveling light photon
+  const { cum, total } = computeCumulativeLengths(coords);
+  state.beamCoords = coords;
+  state.beamCumLengths = cum;
+  state.beamTotalLength = total;
+  state.beamDistance = 0;
+  state.beamLastNodeIdx = -1;
+
+  if (state.settings.animationsEnabled && state.currentScreen === "game") {
+    positionPhotonAt(0);
+    startBeamAnimation();
+  } else {
+    stopBeamAnimation();
+    positionPhotonAt(total);
   }
 }
 
@@ -1623,6 +1885,7 @@ function bindEvents() {
       startLevel(state.currentLevelIndex + 1);
     }
   });
+  dom.btnPulseBeam.addEventListener("click", triggerBeamBurst);
   dom.btnResetMirrors.addEventListener("click", resetMirrors);
   dom.btnUndo.addEventListener("click", undoLastMove);
   dom.btnReset.addEventListener("click", resetBeads);
