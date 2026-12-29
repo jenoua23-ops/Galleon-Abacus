@@ -189,7 +189,7 @@ const LEVELS = [
       cols: 6,
       source: { r: 3, c: 0, dir: "E" },
       target: { r: 3, c: 5 },
-      obstacles: [{ r: 1, c: 3 }, { r: 3, c: 3 }],
+      obstacles: [{ r: 1, c: 3 }],
       mirrors: [
         { r: 3, c: 1, initial: "\\", solution: "/" },
         { r: 0, c: 1, initial: "\\", solution: "/" },
@@ -215,7 +215,7 @@ const LEVELS = [
       cols: 6,
       source: { r: 0, c: 0, dir: "S" },
       target: { r: 4, c: 5 },
-      obstacles: [{ r: 1, c: 0 }, { r: 1, c: 3 }, { r: 3, c: 2 }],
+      obstacles: [{ r: 1, c: 3 }, { r: 3, c: 2 }],
       mirrors: [
         { r: 2, c: 0, initial: "/", solution: "\\" },
         { r: 2, c: 2, initial: "\\", solution: "/" },
@@ -238,14 +238,14 @@ const LEVELS = [
       rows: 5,
       cols: 7,
       source: { r: 4, c: 0, dir: "N" },
-      target: { r: 1, c: 6 },
-      obstacles: [{ r: 2, c: 2 }, { r: 3, c: 4 }, { r: 0, c: 5 }, { r: 4, c: 5 }],
+      target: { r: 0, c: 6 },
+      obstacles: [{ r: 2, c: 2 }, { r: 3, c: 4 }, { r: 4, c: 5 }],
       mirrors: [
         { r: 1, c: 0, initial: "\\", solution: "/" },
         { r: 1, c: 3, initial: "/", solution: "\\" },
         { r: 4, c: 3, initial: "\\", solution: "/" },
         { r: 4, c: 1, initial: "/", solution: "\\" },
-        { r: 1, c: 1, initial: "\\", solution: "/" }
+        { r: 0, c: 1, initial: "\\", solution: "/" }
       ]
     }
   },
@@ -263,15 +263,15 @@ const LEVELS = [
       rows: 5,
       cols: 7,
       source: { r: 0, c: 0, dir: "E" },
-      target: { r: 0, c: 6 },
-      obstacles: [{ r: 3, c: 1 }, { r: 4, c: 6 }],
+      target: { r: 4, c: 0 },
+      obstacles: [],
       mirrors: [
         { r: 0, c: 2, initial: "/", solution: "\\" },
         { r: 4, c: 2, initial: "/", solution: "\\" },
         { r: 4, c: 4, initial: "\\", solution: "/" },
         { r: 1, c: 4, initial: "/", solution: "\\" },
-        { r: 1, c: 1, initial: "/", solution: "\\" },
-        { r: 0, c: 1, initial: "\\", solution: "/" }
+        { r: 1, c: 1, initial: "\\", solution: "/" },
+        { r: 4, c: 1, initial: "\\", solution: "/" }
       ]
     }
   }
@@ -1040,10 +1040,8 @@ function showScreen(name) {
 
   if (name === "game") {
     resumeGameplay();
-    resumeTimer();
   } else {
     pauseGameplay();
-    pauseTimer();
   }
 
   if (name === "levels") {

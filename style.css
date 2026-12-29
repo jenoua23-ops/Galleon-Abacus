@@ -245,6 +245,7 @@ input:focus-visible {
 
 .screen {
   display: none;
+  min-height: 100vh;
   min-height: 100dvh;
   width: 100%;
 }
@@ -2891,6 +2892,7 @@ input:focus-visible {
 
     .modal-card {
       width: calc(100% - 20px);
+      max-height: calc(100vh - 20px);
       max-height: calc(100dvh - 20px);
       overflow-y: auto;
     }
@@ -3104,8 +3106,7 @@ input:focus-visible {
   }
 
   .complete-stats-5,
-  .complete-stats-4,
-  .complete-stats-3 {
+  .complete-stats-4 {
     grid-template-columns: 1fr;
   }
 }
