@@ -387,7 +387,7 @@
                 <span class="legend-swatch swatch-lower" aria-hidden="true"></span>
                 Cargo Bead = <strong>1&times;</strong>
               </span>
-              <span class="legend-item legend-tip">Click or drag beads</span>
+              <span class="legend-item legend-tip">Click, drag, swipe, or arrow keys</span>
             </div>
           </div>
 
@@ -404,6 +404,9 @@
         </div>
 
         <div class="controls-group controls-center">
+          <button id="btn-undo" class="btn btn-nav" type="button" disabled title="Undo last bead move (Z)">
+            &#8630; Undo
+          </button>
           <button id="btn-reset" class="btn btn-secondary" type="button">
             Reset Beads
           </button>
@@ -434,10 +437,11 @@
             <li><strong>Upper Deck Bead (Crimson):</strong> Worth <strong>5</strong> times its rod value when pushed down to the brass beam.</li>
             <li><strong>Lower Cargo Beads (Gold):</strong> Worth <strong>1</strong> times the rod value each when pushed up to the brass beam.</li>
             <li><strong>Verify Manifest:</strong> Match the target number shown in the top HUD and press <em>Verify Manifest</em> to complete the level placeholder.</li>
-            <li><strong>Keyboard Shortcuts:</strong> Press <code>R</code> to reset beads and <code>Esc</code> to open or close the menu.</li>
+            <li><strong>Mouse &amp; Touch:</strong> Click/tap beads to toggle, or <strong>drag &amp; flick</strong> them smoothly along the brass rod (linked beads slide together).</li>
+            <li><strong>Keyboard Shortcuts:</strong> Focus a bead and press <code>&uarr;</code>/<code>&darr;</code> to slide, <code>Z</code> to undo, <code>R</code> to reset, and <code>Esc</code> to open or close the menu.</li>
           </ul>
           <div class="modal-note">
-            <strong>Phase 2 Update:</strong> Pirate-themed Main Menu with animated hover states, <em>Play</em>, <em>Levels</em>, and a persistent <em>Settings</em> screen.
+            <strong>Phase 4 Interaction:</strong> Full coupled drag-and-drop, touch flick support, arrow-key navigation, spring settle animations, and Undo history.
           </div>
         </div>
         <footer class="modal-footer">

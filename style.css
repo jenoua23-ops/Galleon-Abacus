@@ -1175,6 +1175,17 @@ input:focus-visible {
   font-weight: 800;
   color: var(--brass-light);
   font-variant-numeric: tabular-nums;
+  transition: transform 180ms ease;
+}
+
+.stat-value.is-bump {
+  animation: stat-bump 240ms cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+
+@keyframes stat-bump {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.18); }
+  100% { transform: scale(1); }
 }
 
 .stat-current.is-match .stat-value {
@@ -1605,8 +1616,11 @@ input:focus-visible {
   cursor: grab;
   touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform;
   transition:
-    transform 210ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1.18, 0.36, 1),
     filter 150ms ease,
     box-shadow 180ms ease,
     border-color 180ms ease;
@@ -1653,6 +1667,38 @@ input:focus-visible {
   transition: none !important;
   filter: brightness(1.18);
   z-index: 6;
+  box-shadow:
+    0 9px 18px rgba(0, 0, 0, 0.68),
+    0 0 12px rgba(246, 213, 132, 0.35),
+    inset 0 3px 5px rgba(255, 255, 255, 0.45);
+}
+
+.bead.is-snap-ready {
+  border-color: var(--brass-shine);
+  box-shadow:
+    0 7px 16px rgba(0, 0, 0, 0.64),
+    0 0 18px rgba(85, 196, 140, 0.72),
+    inset 0 3px 5px rgba(255, 255, 255, 0.5);
+}
+
+.bead.is-settling {
+  animation: bead-clack 220ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+@keyframes bead-clack {
+  0% { filter: brightness(1.22); }
+  55% { filter: brightness(1.08); }
+  100% { filter: brightness(1); }
+}
+
+.rod-beam.is-drag-target {
+  filter: brightness(1.24);
+  box-shadow: 0 0 16px rgba(246, 213, 132, 0.58), 0 4px 8px rgba(0, 0, 0, 0.62);
+}
+
+.rod-beam.is-drag-ready {
+  filter: brightness(1.32);
+  box-shadow: 0 0 18px rgba(85, 196, 140, 0.72), 0 4px 8px rgba(0, 0, 0, 0.62);
 }
 
 .bead-upper {
@@ -1803,6 +1849,7 @@ input:focus-visible {
 
 .controls-center {
   justify-content: center;
+  flex-wrap: wrap;
 }
 
 .controls-meta {
@@ -2235,6 +2282,8 @@ body.reduce-motion .menu-btn::before {
 }
 
 body.reduce-motion .rod-beam.is-flash,
+body.reduce-motion .stat-value.is-bump,
+body.reduce-motion .bead.is-settling,
 body.reduce-motion .bead,
 body.reduce-motion .screen,
 body.reduce-motion .modal-card,
@@ -2251,7 +2300,9 @@ body.reduce-motion .level-card {
   .wave-layer,
   .floating-galleon,
   .ember,
-  .rod-beam.is-flash {
+  .rod-beam.is-flash,
+  .stat-value.is-bump,
+  .bead.is-settling {
     animation: none;
   }
   .menu-btn::before {

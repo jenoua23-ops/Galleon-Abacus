@@ -91,6 +91,8 @@ const state = {
   moves: 0,
   settings: { ...DEFAULT_SETTINGS },
   verifiedLevels: new Set(),
+  history: [], // Undo stack of [{ rods, moves }]
+  activeDragCleanup: null,
   feedbackTimer: null,
   savedBadgeTimer: null,
   resetArmed: false,
@@ -161,6 +163,7 @@ function cacheDom() {
   // Bottom controls
   dom.btnPrevLevel = document.getElementById("btn-prev-level");
   dom.btnNextLevel = document.getElementById("btn-next-level");
+  dom.btnUndo = document.getElementById("btn-undo");
   dom.btnReset = document.getElementById("btn-reset");
   dom.btnVerify = document.getElementById("btn-verify");
 
@@ -477,6 +480,8 @@ function startLevel(index) {
 
   state.rods = Array.from({ length: level.rodCount }, () => ({ upper: 0, lower: 0 }));
   state.moves = 0;
+  state.history = [];
+  cancelActiveDrag();
 
   dom.hudLevelCode.textContent = `LVL ${level.code} • ${level.difficulty.toUpperCase()}`;
   dom.gameLevelTitle.textContent = level.title;
@@ -494,13 +499,50 @@ function startLevel(index) {
 }
 
 function resetBeads() {
+  cancelActiveDrag();
   const level = getCurrentLevel();
   state.rods = Array.from({ length: level.rodCount }, () => ({ upper: 0, lower: 0 }));
   state.moves = 0;
+  state.history = [];
   clearFeedback();
   syncAbacusDom();
   updateHud();
   showFeedback("Beads cleared back to harbor zero.");
+}
+
+function cloneRods(rods) {
+  return rods.map((r) => ({ upper: r.upper, lower: r.lower }));
+}
+
+function pushUndoSnapshot() {
+  state.history.push({
+    rods: cloneRods(state.rods),
+    moves: state.moves
+  });
+  if (state.history.length > 100) {
+    state.history.shift();
+  }
+}
+
+function undoLastMove() {
+  if (state.history.length === 0) return;
+  cancelActiveDrag();
+  const previous = state.history.pop();
+  state.rods = cloneRods(previous.rods);
+  state.moves = previous.moves;
+  syncAbacusDom();
+  updateHud(true);
+  checkLiveMatchHint();
+  if (calculateTotal() !== getCurrentLevel().target) {
+    showFeedback("Last bead move undone.");
+  }
+}
+
+function cancelActiveDrag() {
+  if (typeof state.activeDragCleanup === "function") {
+    state.activeDragCleanup();
+    state.activeDragCleanup = null;
+  }
 }
 
 function renderAbacusBoard() {
@@ -619,7 +661,7 @@ function syncAbacusDom() {
   });
 }
 
-function updateHud() {
+function updateHud(animateBump = false) {
   const level = getCurrentLevel();
   const total = calculateTotal();
   const isMatch = total === level.target;
@@ -628,8 +670,20 @@ function updateHud() {
   dom.hudMoves.textContent = String(state.moves);
   dom.statCurrentPill.classList.toggle("is-match", isMatch);
 
+  if (dom.btnUndo) {
+    dom.btnUndo.disabled = state.history.length === 0;
+  }
+
   if (dom.boardBreakdown) {
     dom.boardBreakdown.textContent = buildBreakdownText(total);
+  }
+
+  if (animateBump && state.settings.animationsEnabled && dom.hudCurrent.classList) {
+    dom.hudCurrent.classList.remove("is-bump");
+    if (typeof dom.hudCurrent.offsetWidth === "number") {
+      void dom.hudCurrent.offsetWidth;
+    }
+    dom.hudCurrent.classList.add("is-bump");
   }
 }
 
@@ -662,21 +716,134 @@ function flashRodBeam(rodIdx) {
   beam.classList.add("is-flash");
 }
 
+function getBeadTravelPx(deck) {
+  if (typeof window.getComputedStyle === "function" && document.documentElement) {
+    const styles = window.getComputedStyle(document.documentElement);
+    const beadH = parseFloat(styles.getPropertyValue("--bead-h")) || 32;
+    if (deck === "upper") {
+      const upperH = parseFloat(styles.getPropertyValue("--upper-deck-h")) || 88;
+      return Math.max(20, upperH - beadH - 16);
+    }
+    const lowerH = parseFloat(styles.getPropertyValue("--lower-deck-h")) || 204;
+    return Math.max(18, lowerH - 4 * beadH - 18 - 16);
+  }
+  return deck === "upper" ? 40 : 42;
+}
+
+function getRodEl(rodIdx) {
+  return dom.abacusRods.querySelector(`.abacus-rod[data-rod-index="${rodIdx}"]`);
+}
+
+function getLinkedBeadsForDrag(rodIdx, deck, beadIdx, direction) {
+  const rodEl = getRodEl(rodIdx);
+  const rodState = state.rods[rodIdx];
+  if (!rodEl || !rodState) return [];
+
+  if (deck === "upper") {
+    const upper = rodEl.querySelector(".bead-upper");
+    return upper ? [upper] : [];
+  }
+
+  const lowerBeads = Array.from(rodEl.querySelectorAll(".bead-lower"));
+  const linked = [];
+  if (direction < 0) {
+    // Dragging UP: carry inactive bead and any inactive beads above it
+    for (let i = 0; i <= beadIdx; i++) {
+      if (i >= rodState.lower && lowerBeads[i]) linked.push(lowerBeads[i]);
+    }
+  } else {
+    // Dragging DOWN: push active bead and any active beads below it
+    for (let i = beadIdx; i < rodState.lower; i++) {
+      if (lowerBeads[i]) linked.push(lowerBeads[i]);
+    }
+  }
+  return linked;
+}
+
+function triggerBeadSettle(beadEls) {
+  if (!state.settings.animationsEnabled) return;
+  beadEls.forEach((el) => {
+    if (!el || !el.classList) return;
+    el.classList.remove("is-settling");
+    if (typeof el.offsetWidth === "number") {
+      void el.offsetWidth;
+    }
+    el.classList.add("is-settling");
+  });
+}
+
+function focusBead(rodIdx, deck, beadIdx) {
+  const safeRodIdx = Math.max(0, Math.min(state.rods.length - 1, rodIdx));
+  const rodEl = getRodEl(safeRodIdx);
+  if (!rodEl) return;
+
+  if (deck === "upper") {
+    const target = rodEl.querySelector(".bead-upper");
+    if (target && target.focus) target.focus();
+  } else {
+    const lowers = rodEl.querySelectorAll(".bead-lower");
+    const safeBeadIdx = Math.max(0, Math.min(lowers.length - 1, beadIdx));
+    if (lowers[safeBeadIdx] && lowers[safeBeadIdx].focus) {
+      lowers[safeBeadIdx].focus();
+    }
+  }
+}
+
 /**
- * Supports both click/tap toggling and smooth vertical pointer drag/slide
- * across mouse and touch devices without double-firing.
+ * Unified Phase 4 bead interaction:
+ * - Mouse click / touch tap toggles using classic soroban rules
+ * - Mouse & touch drag-and-drop slides linked beads smoothly 1:1 along the rod
+ * - Flick velocity detection snaps brisk short swipes naturally
+ * - Arrow keys slide beads directly or move focus across rods
  */
 function attachBeadInteraction(beadEl, deck, rodIdx, beadIdx) {
   let dragStartY = null;
+  let dragStartTime = 0;
   let dragging = false;
   let suppressClick = false;
   let activePointerId = null;
+  let linkedBeads = [];
+  let maxTravel = 40;
+  let dragDirection = 0; // +1 down, -1 up
+
+  function clearDragVisuals() {
+    linkedBeads.forEach((el) => {
+      el.classList.remove("is-dragging", "is-snap-ready");
+      if (el.style) el.style.translate = "";
+    });
+    beadEl.classList.remove("is-dragging", "is-snap-ready");
+    if (beadEl.style) beadEl.style.translate = "";
+
+    const rodEl = getRodEl(rodIdx);
+    const beam = rodEl && rodEl.querySelector(".rod-beam");
+    if (beam) beam.classList.remove("is-drag-target", "is-drag-ready");
+  }
+
+  function resetDragState() {
+    clearDragVisuals();
+    dragStartY = null;
+    dragStartTime = 0;
+    dragging = false;
+    activePointerId = null;
+    linkedBeads = [];
+    dragDirection = 0;
+    state.activeDragCleanup = null;
+  }
 
   beadEl.addEventListener("pointerdown", (event) => {
     if (event.button !== undefined && event.button !== 0) return;
-    dragStartY = event.clientY;
+    cancelActiveDrag();
+
+    dragStartY = typeof event.clientY === "number" ? event.clientY : 0;
+    dragStartTime = Date.now();
     dragging = false;
     activePointerId = event.pointerId;
+    maxTravel = getBeadTravelPx(deck);
+    dragDirection = 0;
+    linkedBeads = [beadEl];
+
+    state.activeDragCleanup = resetDragState;
+
     if (typeof beadEl.setPointerCapture === "function" && event.pointerId !== undefined) {
       try {
         beadEl.setPointerCapture(event.pointerId);
@@ -688,50 +855,110 @@ function attachBeadInteraction(beadEl, deck, rodIdx, beadIdx) {
 
   beadEl.addEventListener("pointermove", (event) => {
     if (dragStartY === null || event.pointerId !== activePointerId) return;
-    const dy = event.clientY - dragStartY;
-    if (Math.abs(dy) >= 6) {
-      dragging = true;
-      beadEl.classList.add("is-dragging");
-      // Subtle visual rubber-band cue clamped near the resting position
-      const clamped = Math.max(-28, Math.min(28, dy));
-      if (beadEl.style) {
-        beadEl.style.translate = `0px ${clamped}px`;
+    const rawDy = event.clientY - dragStartY;
+    if (Math.abs(rawDy) < 6) return;
+
+    const rod = state.rods[rodIdx];
+    if (!rod) return;
+
+    // Determine valid drag direction from current bead state
+    let minClamp = 0;
+    let maxClamp = 0;
+    if (deck === "upper") {
+      if (rod.upper === 0) {
+        minClamp = 0;
+        maxClamp = maxTravel;
+        dragDirection = 1;
+      } else {
+        minClamp = -maxTravel;
+        maxClamp = 0;
+        dragDirection = -1;
       }
+    } else {
+      const isActive = beadIdx < rod.lower;
+      if (!isActive) {
+        minClamp = -maxTravel;
+        maxClamp = 0;
+        dragDirection = -1;
+      } else {
+        minClamp = 0;
+        maxClamp = maxTravel;
+        dragDirection = 1;
+      }
+    }
+
+    const clampedDy = Math.max(minClamp, Math.min(maxClamp, rawDy));
+    if (!dragging) {
+      dragging = true;
+      linkedBeads = getLinkedBeadsForDrag(rodIdx, deck, beadIdx, dragDirection);
+      if (linkedBeads.length === 0) linkedBeads = [beadEl];
+    }
+
+    const progress = maxTravel > 0 ? Math.abs(clampedDy) / maxTravel : 0;
+    const isSnapReady = progress >= 0.4;
+
+    linkedBeads.forEach((el) => {
+      el.classList.add("is-dragging");
+      el.classList.toggle("is-snap-ready", isSnapReady);
+      if (el.style) {
+        el.style.translate = `0px ${clampedDy}px`;
+      }
+    });
+
+    const rodEl = getRodEl(rodIdx);
+    const beam = rodEl && rodEl.querySelector(".rod-beam");
+    if (beam) {
+      beam.classList.add("is-drag-target");
+      beam.classList.toggle("is-drag-ready", isSnapReady);
     }
   });
 
   function finishDrag(event) {
     if (dragStartY === null) return;
     const dy = event && typeof event.clientY === "number" ? event.clientY - dragStartY : 0;
+    const elapsed = Math.max(1, Date.now() - dragStartTime);
+    const velocity = dy / elapsed; // px per ms
     const wasDragging = dragging;
+    const wasCancelled = event && event.type === "pointercancel";
+    const capturedDirection = dragDirection;
+    const capturedMax = maxTravel;
 
-    dragStartY = null;
-    dragging = false;
-    activePointerId = null;
-    beadEl.classList.remove("is-dragging");
-    if (beadEl.style) {
-      beadEl.style.translate = "";
-    }
+    resetDragState();
 
-    if (!wasDragging) return;
+    if (!wasDragging || wasCancelled) return;
 
     suppressClick = true;
     const rod = state.rods[rodIdx];
     if (!rod) return;
 
+    const progress = capturedMax > 0 ? Math.abs(dy) / capturedMax : 0;
+    const flicked = Math.abs(dy) >= 10 && Math.abs(velocity) >= 0.35 && Math.sign(velocity) === capturedDirection;
+    const shouldCommit = Math.sign(dy) === capturedDirection && (progress >= 0.4 || flicked);
+
+    if (!shouldCommit) return;
+
     if (deck === "upper") {
-      // Pull down to engage (1), push up to park (0)
-      if (dy >= 12) setUpperBead(rodIdx, 1);
-      else if (dy <= -12) setUpperBead(rodIdx, 0);
+      setUpperBead(rodIdx, capturedDirection > 0 ? 1 : 0);
+    } else if (capturedDirection < 0) {
+      setLowerBead(rodIdx, Math.max(rod.lower, beadIdx + 1));
     } else {
-      // Push up toward beam to engage, pull down to park
-      if (dy <= -12) setLowerBead(rodIdx, Math.max(rod.lower, beadIdx + 1));
-      else if (dy >= 12) setLowerBead(rodIdx, Math.min(rod.lower, beadIdx));
+      setLowerBead(rodIdx, Math.min(rod.lower, beadIdx));
     }
   }
 
   beadEl.addEventListener("pointerup", finishDrag);
   beadEl.addEventListener("pointercancel", finishDrag);
+
+  // Prevent touch scroll hijacking only while actively dragging a bead
+  beadEl.addEventListener(
+    "touchmove",
+    (event) => {
+      if (dragging && typeof event.preventDefault === "function") {
+        event.preventDefault();
+      }
+    },
+    { passive: false }
+  );
 
   beadEl.addEventListener("click", () => {
     if (suppressClick) {
@@ -744,27 +971,79 @@ function attachBeadInteraction(beadEl, deck, rodIdx, beadIdx) {
       toggleLowerBead(rodIdx, beadIdx);
     }
   });
+
+  // Keyboard navigation & direct bead sliding
+  beadEl.addEventListener("keydown", (event) => {
+    const rod = state.rods[rodIdx];
+    if (!rod) return;
+
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      focusBead(rodIdx - 1, deck, beadIdx);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      focusBead(rodIdx + 1, deck, beadIdx);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      if (deck === "upper") {
+        if (rod.upper === 1) setUpperBead(rodIdx, 0);
+      } else if (beadIdx >= rod.lower) {
+        setLowerBead(rodIdx, beadIdx + 1);
+      } else if (beadIdx > 0) {
+        focusBead(rodIdx, "lower", beadIdx - 1);
+      } else {
+        focusBead(rodIdx, "upper", 0);
+      }
+    } else if (event.key === "ArrowDown") {
+      event.preventDefault();
+      if (deck === "upper") {
+        if (rod.upper === 0) setUpperBead(rodIdx, 1);
+        else focusBead(rodIdx, "lower", 0);
+      } else if (beadIdx < rod.lower) {
+        setLowerBead(rodIdx, beadIdx);
+      } else if (beadIdx < 3) {
+        focusBead(rodIdx, "lower", beadIdx + 1);
+      }
+    }
+  });
 }
 
 function setUpperBead(rodIdx, nextUpper) {
   const rod = state.rods[rodIdx];
   if (!rod || rod.upper === nextUpper) return;
+  pushUndoSnapshot();
   rod.upper = nextUpper;
   state.moves += 1;
   syncAbacusDom();
-  updateHud();
+  updateHud(true);
   flashRodBeam(rodIdx);
+  const rodEl = getRodEl(rodIdx);
+  const upper = rodEl && rodEl.querySelector(".bead-upper");
+  if (upper) triggerBeadSettle([upper]);
   checkLiveMatchHint();
 }
 
 function setLowerBead(rodIdx, nextLower) {
   const rod = state.rods[rodIdx];
   if (!rod || rod.lower === nextLower) return;
+  const prevLower = rod.lower;
+  pushUndoSnapshot();
   rod.lower = nextLower;
   state.moves += 1;
   syncAbacusDom();
-  updateHud();
+  updateHud(true);
   flashRodBeam(rodIdx);
+  const rodEl = getRodEl(rodIdx);
+  if (rodEl) {
+    const lowers = rodEl.querySelectorAll(".bead-lower");
+    const minIdx = Math.min(prevLower, nextLower);
+    const maxIdx = Math.max(prevLower, nextLower);
+    const moved = [];
+    for (let i = minIdx; i < maxIdx; i++) {
+      if (lowers[i]) moved.push(lowers[i]);
+    }
+    triggerBeadSettle(moved);
+  }
   checkLiveMatchHint();
 }
 
@@ -911,6 +1190,7 @@ function bindEvents() {
       startLevel(state.currentLevelIndex + 1);
     }
   });
+  dom.btnUndo.addEventListener("click", undoLastMove);
   dom.btnReset.addEventListener("click", resetBeads);
   dom.btnVerify.addEventListener("click", verifyManifest);
 
@@ -979,8 +1259,19 @@ function bindEvents() {
 
     if (event.key.toLowerCase() === "r" && state.currentScreen === "game") {
       resetBeads();
+    } else if (
+      (event.key.toLowerCase() === "z" || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z")) &&
+      state.currentScreen === "game"
+    ) {
+      event.preventDefault();
+      undoLastMove();
     }
   });
+
+  // Cancel any in-progress drag if the window loses focus
+  if (typeof window.addEventListener === "function") {
+    window.addEventListener("blur", cancelActiveDrag);
+  }
 }
 
 /* =========================================================
