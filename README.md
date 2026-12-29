@@ -12,7 +12,7 @@ npx --yes serve .
 
 ## Features
 
-- 10 sequentially unlocked playable levels
+- 20 sequentially unlocked playable levels
 - Soroban-style abacus counting
 - Rotating mirror beam puzzles
 - Live mirror, beam, and abacus validation
